@@ -82,6 +82,17 @@ Uploads use memory-bounded multipart handling, magic-byte type detection, random
 
 Provider snapshots, confirmed resume text, and confirmed certificate metadata are eligible sources. Unconfirmed documents and rejected evidence never become accepted scoring inputs.
 
+### Jobs and deterministic matches
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `POST/GET` | `/api/v1/analysis/jobs` | Parse/save owner-reviewed job requirements or list jobs with latest analysis |
+| `GET/PATCH/DELETE` | `/api/v1/analysis/jobs/:jobId` | Load history, revise/reconfirm requirements, or remove a job and analyses |
+| `POST` | `/api/v1/analysis/jobs/:jobId/analyze` | Create a new immutable `job-match-v1` analysis |
+| `GET` | `/api/v1/analysis/matches/:analysisId` | Load an owner-only immutable result |
+
+An unconfirmed parsed draft returns `JOB_REVIEW_REQUIRED` when analysis is attempted. Every result includes the overall score, six weighted categories, contributions, matching/partial/missing skills, selected evidence, confidence, missing-data flags, scoring version, and input snapshot. See `docs/scoring.md` for the exact contract.
+
 ### Operations
 
 ### `GET /api/v1/health`
@@ -119,8 +130,8 @@ Example connected response:
 | Profile | `GET/PATCH /profile`, `GET /data-export` |
 | GitHub and coding | Implemented routes described above |
 | Resumes and certificates | Implemented private document routes described above |
-| Jobs | `POST/GET/PATCH/DELETE /jobs`, `POST /jobs/:id/analyze` |
-| Analysis | `GET /matches/:id`, `GET /readiness/latest`, `GET /readiness/history` |
+| Jobs and matches | Implemented deterministic analysis routes described above |
+| Readiness analysis | `GET /readiness/latest`, `GET /readiness/history` |
 | Guidance | `POST /recommendations`, `POST/GET/PATCH /roadmaps` |
 | Portfolio | `GET/PATCH /portfolio`, `POST /portfolio/publish`, `GET /public/:slug` |
 | Operations | `GET /jobs/:jobId/status`, `POST /jobs/:jobId/retry`, `GET /health` |

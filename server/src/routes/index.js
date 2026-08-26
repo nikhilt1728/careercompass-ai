@@ -6,6 +6,7 @@ import { createProfileRouter } from "./profileRoutes.js";
 import { createIntegrationRouter } from "./integrationRoutes.js";
 import { createDocumentRouter } from "./documentRoutes.js";
 import { createSkillRouter } from "./skillRoutes.js";
+import { createMatchRouter } from "./matchRoutes.js";
 
 export function createApiRouter(dependencies) {
   const router = Router();
@@ -16,5 +17,6 @@ export function createApiRouter(dependencies) {
   router.use("/integrations", createIntegrationRouter(dependencies));
   router.use("/documents", createDocumentRouter(dependencies));
   router.use("/skills", createSkillRouter(dependencies));
+  router.use("/analysis", createMatchRouter(dependencies));
   return router;
 }

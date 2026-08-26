@@ -54,3 +54,7 @@ The models below are the planned MongoDB boundaries from the product specificati
 ## Implemented in Milestone 6
 
 `Skill` is a versioned canonical taxonomy record with category and aliases. `SkillEvidence` links an owner and canonical skill to a source reference, label, excerpt, provenance, strength, confidence, observation date, review state, and persistent owner override. Generated keys make refresh idempotent; owner corrections survive refresh while stale source evidence is removed. Rejection excludes an item without erasing provenance.
+
+## Implemented in Milestone 7
+
+`JobDescription` stores original untrusted text plus an owner-reviewable `jd-parser-v1` requirement structure. `MatchAnalysis` is immutable: it stores `job-match-v1`, evaluation time, input snapshots, category scores/contributions, skill comparisons, evidence IDs, missing-data flags, and explanation. Re-running analysis never mutates history.

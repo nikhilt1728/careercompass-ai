@@ -90,6 +90,10 @@ Multipart files are size-limited in memory, checked by bytes rather than filenam
 
 The `skills-v1` taxonomy normalizes known aliases deterministically. Eligible snapshots and owner-confirmed documents create source-specific evidence candidates with explicit confidence and strength; an idempotent generated key prevents duplicate refreshes. Owner review can confirm, reject, or correct each item. The source provenance remains attached and is not promoted to independent verification.
 
+## Match-analysis pipeline
+
+Job text is stored as untrusted data and parsed into `jd-parser-v1` requirements. The owner can review explicit skill lists before setting the job ready. `matchService` snapshots eligible evidence and calls the pure `job-match-v1` engine; it then persists a new immutable result. Numeric scoring has no AI dependency. Later explanation or guidance can describe this stored result but cannot change it.
+
 ## Data pipeline
 
 1. Ingest provider data, private files, and user corrections with source timestamps.
