@@ -70,6 +70,18 @@ Provider failures use stable classifications such as `PROVIDER_TIMEOUT`, `PROVID
 
 Uploads use memory-bounded multipart handling, magic-byte type detection, randomized private keys, and a configurable size limit. Resume extraction is always reviewable and cannot be confirmed with insufficient text. Download responses are binary and therefore intentionally do not use the JSON response envelope.
 
+### Skill evidence
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `GET` | `/api/v1/skills` | Load the current taxonomy, evidence, and explainable counts |
+| `POST` | `/api/v1/skills/refresh` | Idempotently rebuild eligible generated evidence |
+| `POST` | `/api/v1/skills/evidence` | Add explicitly owner-entered, lower-confidence evidence |
+| `PATCH` | `/api/v1/skills/evidence/:evidenceId` | Confirm, reject, or correct mapping/strength with an owner note |
+| `DELETE` | `/api/v1/skills/evidence/:evidenceId` | Remove owner-entered evidence only |
+
+Provider snapshots, confirmed resume text, and confirmed certificate metadata are eligible sources. Unconfirmed documents and rejected evidence never become accepted scoring inputs.
+
 ### Operations
 
 ### `GET /api/v1/health`

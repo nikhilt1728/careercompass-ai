@@ -50,3 +50,7 @@ The models below are the planned MongoDB boundaries from the product specificati
 ## Implemented in Milestone 5
 
 `Resume` versions preserve the private storage key, content digest, byte-validated file type, extracted text, parser provenance, review state, and owner confirmation time. `Certificate` stores private file metadata, owner-reviewed issuer/date details, an explicit owner-supplied verification state, and a future public-selection flag that defaults to false. Storage keys never appear in API JSON.
+
+## Implemented in Milestone 6
+
+`Skill` is a versioned canonical taxonomy record with category and aliases. `SkillEvidence` links an owner and canonical skill to a source reference, label, excerpt, provenance, strength, confidence, observation date, review state, and persistent owner override. Generated keys make refresh idempotent; owner corrections survive refresh while stale source evidence is removed. Rejection excludes an item without erasing provenance.

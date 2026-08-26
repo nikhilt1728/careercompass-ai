@@ -12,6 +12,7 @@ import { getDatabaseHealth } from "./services/databaseHealth.js";
 import { profileService } from "./services/profileService.js";
 import { integrationService } from "./services/integrationService.js";
 import { documentService } from "./services/documentService.js";
+import { skillService } from "./services/skillService.js";
 
 export function createApp(overrides = {}) {
   const app = express();
@@ -21,6 +22,7 @@ export function createApp(overrides = {}) {
     profiles: overrides.profiles ?? profileService,
     integrations: overrides.integrations ?? integrationService,
     documents: overrides.documents ?? documentService,
+    skills: overrides.skills ?? skillService,
   };
 
   app.disable("x-powered-by");

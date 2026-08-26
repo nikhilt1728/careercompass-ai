@@ -86,6 +86,10 @@ Provider-specific HTTP and normalization live in isolated adapters. Controllers 
 
 Multipart files are size-limited in memory, checked by bytes rather than filename, parsed by an isolated PDF/DOCX service, and stored under randomized owner-scoped keys outside the public client directory. Local filesystem storage is available for development; the same service uses a private S3-compatible bucket in deployment. API ownership is rechecked for every read, review, confirmation, download, and deletion. Parsed text is evidence awaiting owner review, not a verified claim.
 
+## Skill normalization pipeline
+
+The `skills-v1` taxonomy normalizes known aliases deterministically. Eligible snapshots and owner-confirmed documents create source-specific evidence candidates with explicit confidence and strength; an idempotent generated key prevents duplicate refreshes. Owner review can confirm, reject, or correct each item. The source provenance remains attached and is not promoted to independent verification.
+
 ## Data pipeline
 
 1. Ingest provider data, private files, and user corrections with source timestamps.

@@ -9,6 +9,7 @@ import { ProfilePage } from "./pages/ProfilePage.jsx";
 import { RegisterPage } from "./pages/RegisterPage.jsx";
 import { IntegrationsPage } from "./pages/IntegrationsPage.jsx";
 import { DocumentsPage } from "./pages/DocumentsPage.jsx";
+import { SkillsPage } from "./pages/SkillsPage.jsx";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="profile" element={<ProfilePage />} />
           <Route path="integrations" element={<IntegrationsPage />} />
           <Route path="documents" element={<DocumentsPage />} />
+          <Route path="skills" element={<SkillsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

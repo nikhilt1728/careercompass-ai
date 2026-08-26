@@ -5,7 +5,7 @@
 - [x] **3. Profile** - profile, education, links, visibility, settings, completion, and complete UI states.
 - [x] **4. Providers** - GitHub OAuth, Codeforces API, isolated LeetCode/manual adapter, snapshots, and classified synchronization jobs.
 - [x] **5. Documents** - private resume/certificate storage, PDF/DOCX validation and parsing, review, and confirmation.
-- [ ] **6. Skill evidence** - taxonomy, aliases, evidence provenance, confidence, and inspection/correction UI.
+- [x] **6. Skill evidence** - taxonomy, aliases, evidence provenance, confidence, and inspection/correction UI.
 - [ ] **7. Job matching** - job parsing, deterministic versioned score, category breakdown, missing skills, history, and boundary tests.
 - [ ] **8. AI guidance** - Responses API, strict structured extraction, explanations, recommendations, and roadmap language with safe fallbacks.
 - [ ] **9. Readiness and portfolio** - readiness snapshots/charts plus an owner-controlled public portfolio.
