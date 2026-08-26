@@ -39,3 +39,10 @@ The models below are the planned MongoDB boundaries from the product specificati
 ## Implemented in Milestone 3
 
 `UserProfile` is a separate one-to-one owner document containing basic profile data, education, links, career preferences, explicit visibility flags, and a deterministic completion snapshot. Contact visibility defaults to false.
+
+## Implemented in Milestone 4
+
+- `LinkedAccount` stores one owner/provider connection, sync state, public identity metadata, and encrypted OAuth material. Sensitive token fields are excluded from normal queries and JSON.
+- `RepositorySnapshot` stores the latest normalized GitHub repository evidence per owner and provider repository ID. `publicSelected` is an owner-controlled preference; snapshots remain private until portfolio publication.
+- `CodingProfileSnapshot` stores the latest normalized Codeforces or owner-supplied LeetCode metrics with provenance and limitations.
+- `SyncJob` records provider, operation, attempts, status, timing, and a safe error classification. Active duplicate provider jobs are rejected.

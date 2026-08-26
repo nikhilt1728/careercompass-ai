@@ -7,7 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "build": "node --check src/server.js",
-    "test": "cross-env NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/careercompass_test JWT_ACCESS_SECRET=test-access-secret-with-at-least-32-characters JWT_REFRESH_SECRET=test-refresh-secret-with-at-least-32-characters BCRYPT_ROUNDS=10 vitest run --no-file-parallelism"
+    "test": "cross-env NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/careercompass_test JWT_ACCESS_SECRET=test-access-secret-with-at-least-32-characters JWT_REFRESH_SECRET=test-refresh-secret-with-at-least-32-characters BCRYPT_ROUNDS=10 GITHUB_CLIENT_ID= GITHUB_CLIENT_SECRET= vitest run --no-file-parallelism"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

@@ -78,6 +78,10 @@ The client restores a session on startup and retries once through the refresh en
 - Scoring engines will be deterministic, versioned, and isolated from AI output.
 - Long-running provider, parsing, and AI work will move to BullMQ workers in later milestones.
 
+## External provider boundary
+
+Provider-specific HTTP and normalization live in isolated adapters. Controllers translate HTTP, while `integrationService` owns connection, ownership, snapshot, and sync-job behavior. GitHub uses OAuth with encrypted tokens; Codeforces uses only its public API; LeetCode has a manual-import adapter with explicit provenance. Provider content is treated as untrusted data and never as instructions.
+
 ## Data pipeline
 
 1. Ingest provider data, private files, and user corrections with source timestamps.

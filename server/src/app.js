@@ -10,6 +10,7 @@ import { createApiRouter } from "./routes/index.js";
 import { authService } from "./services/authService.js";
 import { getDatabaseHealth } from "./services/databaseHealth.js";
 import { profileService } from "./services/profileService.js";
+import { integrationService } from "./services/integrationService.js";
 
 export function createApp(overrides = {}) {
   const app = express();
@@ -17,6 +18,7 @@ export function createApp(overrides = {}) {
     auth: overrides.auth ?? authService,
     databaseHealth: overrides.databaseHealth ?? getDatabaseHealth,
     profiles: overrides.profiles ?? profileService,
+    integrations: overrides.integrations ?? integrationService,
   };
 
   app.disable("x-powered-by");

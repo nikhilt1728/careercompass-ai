@@ -86,3 +86,22 @@ export function verifyRefreshToken(token) {
 export function hashTokenIdentifier(tokenId) {
   return createHash("sha256").update(tokenId).digest("hex");
 }
+
+export function issueOAuthState(userId) {
+  return jwt.sign({ typ: "github_oauth" }, env.JWT_ACCESS_SECRET, {
+    algorithm: "HS256",
+    audience,
+    expiresIn: 10 * 60,
+    issuer,
+    jwtid: randomUUID(),
+    subject: userId.toString(),
+  });
+}
+
+export function verifyOAuthState(token, userId) {
+  const payload = verify(token, env.JWT_ACCESS_SECRET, "github_oauth");
+  if (payload.sub !== userId.toString()) {
+    throw new ApiError(401, "INVALID_OAUTH_STATE", "The GitHub connection state is invalid.");
+  }
+  return payload;
+}

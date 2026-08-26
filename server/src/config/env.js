@@ -3,6 +3,7 @@ import { z } from "zod";
 
 const developmentAccessSecret = "development-only-access-secret-change-me";
 const developmentRefreshSecret = "development-only-refresh-secret-change-me";
+const developmentIntegrationKey = "development-only-integration-key-change-me";
 
 const booleanFromEnvironment = z.preprocess((value) => {
   if (typeof value !== "string") {
@@ -33,6 +34,16 @@ const envSchema = z
     COOKIE_SAME_SITE: z.enum(["lax", "strict", "none"]).default("lax"),
     COOKIE_DOMAIN: z.string().trim().optional().transform((value) => value || undefined),
     TRUST_PROXY: booleanFromEnvironment.default(false),
+    GITHUB_CLIENT_ID: z.string().trim().optional().transform((value) => value || undefined),
+    GITHUB_CLIENT_SECRET: z.string().trim().optional().transform((value) => value || undefined),
+    GITHUB_CALLBACK_URL: z
+      .string()
+      .url()
+      .default("http://localhost:4000/api/v1/integrations/github/callback"),
+    GITHUB_API_URL: z.string().url().default("https://api.github.com"),
+    CODEFORCES_API_URL: z.string().url().default("https://codeforces.com/api"),
+    PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(30_000).default(10_000),
+    INTEGRATION_ENCRYPTION_KEY: z.string().min(32).default(developmentIntegrationKey),
   })
   .superRefine((configuration, context) => {
     if (
@@ -70,6 +81,25 @@ const envSchema = z
         code: "custom",
         path: ["COOKIE_SAME_SITE"],
         message: "SameSite=None cookies must also be secure.",
+      });
+    }
+
+    if (
+      configuration.NODE_ENV === "production" &&
+      configuration.INTEGRATION_ENCRYPTION_KEY === developmentIntegrationKey
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["INTEGRATION_ENCRYPTION_KEY"],
+        message: "Production requires a unique integration encryption key.",
+      });
+    }
+
+    if (Boolean(configuration.GITHUB_CLIENT_ID) !== Boolean(configuration.GITHUB_CLIENT_SECRET)) {
+      context.addIssue({
+        code: "custom",
+        path: ["GITHUB_CLIENT_ID"],
+        message: "GitHub client ID and secret must be configured together.",
       });
     }
   });

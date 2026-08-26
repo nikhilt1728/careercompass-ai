@@ -40,6 +40,23 @@ Authentication responses never include raw JWTs or password hashes.
 
 Profile completion is deterministic and reports both a percentage and the exact missing fields.
 
+### External integrations
+
+All integration routes require an authenticated owner session.
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `GET` | `/api/v1/integrations` | Provider availability, private accounts, snapshots, and recent jobs |
+| `GET` | `/api/v1/integrations/github/start` | Create user-bound OAuth state and return the authorization URL |
+| `GET` | `/api/v1/integrations/github/callback` | Validate state, exchange the code, revalidate identity, encrypt token, and sync |
+| `POST/DELETE` | `/api/v1/integrations/github/sync`, `/api/v1/integrations/github` | Sync or remove GitHub connection and snapshots |
+| `PUT/POST` | `/api/v1/integrations/codeforces`, `/api/v1/integrations/codeforces/sync` | Link and sync a public Codeforces handle |
+| `POST` | `/api/v1/integrations/leetcode/manual-import` | Import explicitly owner-supplied JSON or CSV |
+| `PATCH` | `/api/v1/integrations/github/repositories/:repositoryId/visibility` | Owner-only future portfolio selection |
+| `GET` | `/api/v1/integrations/jobs/:jobId` | Owner-only sync job status |
+
+Provider failures use stable classifications such as `PROVIDER_TIMEOUT`, `PROVIDER_RATE_LIMITED`, `PROVIDER_AUTH_REVOKED`, `PROVIDER_MALFORMED_RESPONSE`, and `PROVIDER_UNAVAILABLE` without leaking tokens or upstream response bodies.
+
 ### Operations
 
 ### `GET /api/v1/health`
@@ -75,8 +92,7 @@ Example connected response:
 | --- | --- |
 | Auth | Implemented routes described above |
 | Profile | `GET/PATCH /profile`, `GET /data-export` |
-| GitHub | `GET /integrations/github/start`, callback; `POST /sync`; `DELETE /connection` |
-| Coding | `PUT /coding-profiles/:provider`, `POST /sync`, `POST /manual-import` |
+| GitHub and coding | Implemented routes described above |
 | Resumes | `POST /resumes`, `GET/PATCH/DELETE /resumes/:id`, `POST /resumes/:id/confirm` |
 | Certificates | `POST/GET/PATCH/DELETE /certificates` |
 | Jobs | `POST/GET/PATCH/DELETE /jobs`, `POST /jobs/:id/analyze` |
