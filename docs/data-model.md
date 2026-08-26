@@ -62,3 +62,7 @@ The models below are the planned MongoDB boundaries from the product specificati
 ## Implemented in Milestone 8
 
 `GuidanceReport` links one immutable analysis to deterministic priorities, resume/project recommendations, AI mode/status/model, safe failure code, evidence IDs, and the unchanged scoring version. `LearningRoadmap` stores five ordered phases with evidence-aware tasks, prerequisites, effort, target dates, progress, completion timestamps, and expected later impact. Regeneration preserves task progress.
+
+## Implemented in Milestone 9
+
+`ReadinessSnapshot` is an immutable `readiness-v1` result with five category contracts, confidence, missing-data flags, next action, and normalized inputs. `Portfolio` stores one unique owner slug, publication state, theme, order, selected entity IDs, selected confirmed resume, and explicit field-level visibility. Public responses are projections, never raw private documents.

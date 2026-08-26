@@ -98,6 +98,10 @@ Job text is stored as untrusted data and parsed into `jd-parser-v1` requirements
 
 `guidanceService` derives ordered gaps and safe fallback recommendations directly from an immutable analysis, then optionally sends a minimized context to the isolated OpenAI Responses adapter. Strict schema output receives a second grounding validation before it can replace wording. The unchanged score version remains linked to the report. A deterministic five-phase roadmap turns priorities into tasks and preserves owner progress across regeneration. See `docs/ai-safety.md`.
 
+## Readiness and publication boundaries
+
+`readinessService` snapshots current normalized evidence and calls the pure `readiness-v1` engine; history never mutates. Confidence and missing-data flags stay separate from performance. `portfolioService` validates every selected entity against the owner before saving, then builds a public projection from only those IDs. Contact fields use double opt-in, publication can be revoked, and public resume bytes are never exposed without a selected confirmed version plus an explicit download switch.
+
 ## Data pipeline
 
 1. Ingest provider data, private files, and user corrections with source timestamps.

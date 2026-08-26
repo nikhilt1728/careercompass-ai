@@ -37,3 +37,25 @@ Strength is 1–5 and confidence is 0–1. Recency factors are 1.00 through 180 
 - Education and certificates compare only requirements explicitly stated by the job. The category is neutral (100) when neither is stated.
 
 Every analysis stores the score version, evaluation time, complete normalized inputs, categories, contributions, matching/partial/missing skills, evidence used, missing-data flags, and deterministic explanation. Re-analysis creates a new immutable record.
+
+## SDE readiness `readiness-v1`
+
+Readiness is independent of a target job. Its weighted formula is:
+
+```text
+round(
+  dsaAndCodingPerformance × 0.30 +
+  projectQualityAndDepth × 0.25 +
+  technicalSkillCoverage × 0.20 +
+  resumeCompletenessAndQuality × 0.15 +
+  learningConsistencyAndActivity × 0.10
+)
+```
+
+- DSA/coding combines capped solved depth (45), medium/hard depth (20), contests (15), recency (15), and rating context (5). Manual LeetCode provenance lowers confidence rather than masquerading as provider verification.
+- Project quality averages up to three repositories and deliberately avoids star-based proficiency. Observable signals are description, topics, language breadth, recency, ownership, and archive state; fewer than three projects lower coverage and confidence.
+- Skill coverage measures accepted taxonomy categories (60), strong items (25), and multi-source corroboration (15). Rejected evidence is excluded.
+- Resume quality uses only an owner-confirmed version, text coverage, detectable core sections, and deterministic profile completion.
+- Learning consistency combines coding recency, repository recency, and tracked roadmap completion when available.
+
+Each category returns score, weight, contribution, confidence, strengths, weaknesses, evidence, a missing-data flag, and one next action. The overall score is rounded once; confidence is a separately weighted evidence-availability signal. Every calculation creates an immutable snapshot.

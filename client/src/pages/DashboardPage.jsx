@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
@@ -7,6 +7,11 @@ import { changePasswordFormSchema } from "../auth/schemas.js";
 import { useAuth } from "../auth/useAuth.js";
 import { FormField } from "../components/auth/FormField.jsx";
 import { applyApiFormError } from "../lib/formErrors.js";
+import { getGuidanceOverview } from "../lib/guidanceApi.js";
+import { getIntegrations } from "../lib/integrationApi.js";
+import { listJobs } from "../lib/matchApi.js";
+import { getProfile } from "../lib/profileApi.js";
+import { getReadiness } from "../lib/readinessApi.js";
 
 export function DashboardPage() {
   const { changePassword, deleteAccount, logout, user } = useAuth();
@@ -15,6 +20,7 @@ export function DashboardPage() {
   const [showDeletion, setShowDeletion] = useState(false);
   const [deletionConfirmed, setDeletionConfirmed] = useState(false);
   const [accountError, setAccountError] = useState(null);
+  const [workspace, setWorkspace] = useState(null);
   const {
     register,
     handleSubmit,
@@ -22,6 +28,22 @@ export function DashboardPage() {
     setError,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(changePasswordFormSchema) });
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([getProfile(), getIntegrations(), getReadiness(), listJobs(), getGuidanceOverview()]).then((results) => {
+      if (!active) return;
+      setWorkspace({
+        profile: results[0].status === "fulfilled" ? results[0].value : null,
+        integrations: results[1].status === "fulfilled" ? results[1].value : null,
+        readiness: results[2].status === "fulfilled" ? results[2].value : null,
+        jobs: results[3].status === "fulfilled" ? results[3].value : null,
+        guidance: results[4].status === "fulfilled" ? results[4].value : null,
+        unavailable: results.filter((result) => result.status === "rejected").length,
+      });
+    });
+    return () => { active = false; };
+  }, []);
 
   async function signOut() {
     navigate("/", { replace: true });
@@ -79,6 +101,17 @@ export function DashboardPage() {
           <p className="mt-2 text-sm leading-6 text-muted">Add education, links, goals, and explicit visibility preferences.</p>
           <Link to="/profile" className="mt-4 inline-block text-sm font-bold text-brand-dark">Edit profile →</Link>
         </article>
+      </section>
+
+      <section className="mt-10">
+        <div className="flex items-end justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Product overview</p><h2 className="mt-2 text-2xl font-extrabold">Your current evidence state</h2></div>{workspace?.unavailable ? <p className="text-sm text-warning">{workspace.unavailable} dashboard source{workspace.unavailable === 1 ? " is" : "s are"} temporarily unavailable</p> : null}</div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <Link to="/profile" className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-muted">Profile</p><p className="mt-3 text-3xl font-black">{workspace?.profile?.completion?.percentage ?? "—"}{workspace?.profile ? "%" : ""}</p><p className="mt-2 text-sm text-muted">{workspace?.profile?.completion?.missingFields?.length ? `${workspace.profile.completion.missingFields.length} fields remain` : workspace?.profile ? "Foundation complete" : "Loading"}</p></Link>
+          <Link to="/integrations" className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-muted">Providers</p><p className="mt-3 text-3xl font-black">{workspace?.integrations?.accounts?.length ?? "—"}</p><p className="mt-2 text-sm text-muted">{workspace?.integrations ? `${workspace.integrations.codingProfiles.length} coding snapshots · ${workspace.integrations.repositories.length} repositories` : "Loading"}</p></Link>
+          <Link to="/readiness" className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-muted">Readiness</p><p className="mt-3 text-3xl font-black">{workspace?.readiness?.latest?.overallScore ?? "—"}</p><p className="mt-2 text-sm text-muted">{workspace?.readiness?.latest ? `${Math.round(workspace.readiness.latest.overallConfidence * 100)}% evidence confidence` : "Calculate your first snapshot"}</p></Link>
+          <Link to="/jobs" className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-xs font-bold uppercase tracking-wider text-muted">Job analyses</p><p className="mt-3 text-3xl font-black">{workspace?.jobs?.reduce((sum, job) => sum + job.analysisCount, 0) ?? "—"}</p><p className="mt-2 text-sm text-muted">{workspace?.jobs?.length ? `${workspace.jobs.length} saved job${workspace.jobs.length === 1 ? "" : "s"}` : "No target jobs yet"}</p></Link>
+        </div>
+        {workspace?.guidance?.roadmaps?.length ? <Link to="/guidance" className="mt-5 block rounded-2xl border border-blue-200 bg-blue-50 p-5"><p className="text-xs font-bold uppercase tracking-wider text-brand">Roadmap next action</p><p className="mt-2 font-extrabold">{workspace.guidance.roadmaps[0].phases.flatMap((phase) => phase.tasks).find((task) => task.status !== "completed" && task.status !== "skipped")?.practicalTask ?? "All current roadmap tasks are complete."}</p></Link> : null}
       </section>
 
       <section className="mt-10 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">

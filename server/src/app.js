@@ -15,6 +15,8 @@ import { documentService } from "./services/documentService.js";
 import { skillService } from "./services/skillService.js";
 import { matchService } from "./services/matchService.js";
 import { guidanceService } from "./services/guidanceService.js";
+import { readinessService } from "./services/readinessService.js";
+import { portfolioService } from "./services/portfolioService.js";
 
 export function createApp(overrides = {}) {
   const app = express();
@@ -27,6 +29,8 @@ export function createApp(overrides = {}) {
     skills: overrides.skills ?? skillService,
     matches: overrides.matches ?? matchService,
     guidance: overrides.guidance ?? guidanceService,
+    readiness: overrides.readiness ?? readinessService,
+    portfolios: overrides.portfolios ?? portfolioService,
   };
 
   app.disable("x-powered-by");

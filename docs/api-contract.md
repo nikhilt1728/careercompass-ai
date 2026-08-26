@@ -104,6 +104,18 @@ An unconfirmed parsed draft returns `JOB_REVIEW_REQUIRED` when analysis is attem
 
 AI absence or failure never blocks deterministic guidance and never changes a score. See `docs/ai-safety.md` for request minimization, schema validation, grounding, and failure classifications.
 
+### Readiness and portfolio
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `GET/POST` | `/api/v1/readiness`, `/api/v1/readiness/calculate` | Load up to 50 private snapshots or create a new immutable `readiness-v1` result |
+| `GET/PATCH` | `/api/v1/portfolio` | Load editor options or validate/save an explicit private publication draft |
+| `POST` | `/api/v1/portfolio/publish`, `/api/v1/portfolio/unpublish` | Publish the current selection or remove all public access |
+| `GET` | `/api/v1/public/:slug` | Public safe projection for a currently published portfolio |
+| `GET` | `/api/v1/public/:slug/resume` | Public no-store attachment only when a confirmed version is explicitly enabled |
+
+Contact fields require both portfolio visibility and the matching profile visibility flag. Skills cannot be rejected, certificates must be confirmed, and every selected entity must belong to the editor. Unpublishing immediately makes both projection and resume unavailable.
+
 ### Operations
 
 ### `GET /api/v1/health`
@@ -142,9 +154,9 @@ Example connected response:
 | GitHub and coding | Implemented routes described above |
 | Resumes and certificates | Implemented private document routes described above |
 | Jobs and matches | Implemented deterministic analysis routes described above |
-| Readiness analysis | `GET /readiness/latest`, `GET /readiness/history` |
+| Readiness analysis | Implemented immutable readiness routes described above |
 | Guidance | Implemented evidence-backed guidance and roadmap routes described above |
-| Portfolio | `GET/PATCH /portfolio`, `POST /portfolio/publish`, `GET /public/:slug` |
+| Portfolio | Implemented private editor and public projection routes described above |
 | Operations | `GET /jobs/:jobId/status`, `POST /jobs/:jobId/retry`, `GET /health` |
 
 ## Contract rules

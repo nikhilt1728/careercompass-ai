@@ -12,10 +12,14 @@ import { DocumentsPage } from "./pages/DocumentsPage.jsx";
 import { SkillsPage } from "./pages/SkillsPage.jsx";
 import { JobAnalysisPage } from "./pages/JobAnalysisPage.jsx";
 import { GuidancePage } from "./pages/GuidancePage.jsx";
+import { ReadinessPage } from "./pages/ReadinessPage.jsx";
+import { PortfolioEditorPage } from "./pages/PortfolioEditorPage.jsx";
+import { PublicPortfolioPage } from "./pages/PublicPortfolioPage.jsx";
 
 export default function App() {
   return (
     <Routes>
+      <Route path="p/:slug" element={<PublicPortfolioPage />} />
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
         <Route path="login" element={<LoginPage />} />
@@ -28,6 +32,8 @@ export default function App() {
           <Route path="skills" element={<SkillsPage />} />
           <Route path="jobs" element={<JobAnalysisPage />} />
           <Route path="guidance" element={<GuidancePage />} />
+          <Route path="readiness" element={<ReadinessPage />} />
+          <Route path="portfolio" element={<PortfolioEditorPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
