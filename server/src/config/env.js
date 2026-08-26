@@ -1,16 +1,78 @@
 import "dotenv/config";
 import { z } from "zod";
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().positive().max(65_535).default(4000),
-  CLIENT_URL: z.string().url().default("http://localhost:5173"),
-  MONGODB_URI: z
-    .string()
-    .min(1)
-    .default("mongodb://127.0.0.1:27017/careercompass"),
-  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
-});
+const developmentAccessSecret = "development-only-access-secret-change-me";
+const developmentRefreshSecret = "development-only-refresh-secret-change-me";
+
+const booleanFromEnvironment = z.preprocess((value) => {
+  if (typeof value !== "string") {
+    return value;
+  }
+
+  return value.toLowerCase() === "true";
+}, z.boolean());
+
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    PORT: z.coerce.number().int().positive().max(65_535).default(4000),
+    CLIENT_URL: z.string().url().default("http://localhost:5173"),
+    MONGODB_URI: z
+      .string()
+      .min(1)
+      .default("mongodb://127.0.0.1:27017/careercompass"),
+    LOG_LEVEL: z
+      .enum(["fatal", "error", "warn", "info", "debug", "trace"])
+      .default("info"),
+    JWT_ACCESS_SECRET: z.string().min(32).default(developmentAccessSecret),
+    JWT_REFRESH_SECRET: z.string().min(32).default(developmentRefreshSecret),
+    ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().min(5).max(60).default(15),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+    BCRYPT_ROUNDS: z.coerce.number().int().min(10).max(14).default(12),
+    COOKIE_SECURE: booleanFromEnvironment.default(false),
+    COOKIE_SAME_SITE: z.enum(["lax", "strict", "none"]).default("lax"),
+    COOKIE_DOMAIN: z.string().trim().optional().transform((value) => value || undefined),
+    TRUST_PROXY: booleanFromEnvironment.default(false),
+  })
+  .superRefine((configuration, context) => {
+    if (
+      configuration.NODE_ENV === "production" &&
+      configuration.JWT_ACCESS_SECRET === developmentAccessSecret
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["JWT_ACCESS_SECRET"],
+        message: "Production requires a unique access-token secret.",
+      });
+    }
+
+    if (
+      configuration.NODE_ENV === "production" &&
+      configuration.JWT_REFRESH_SECRET === developmentRefreshSecret
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["JWT_REFRESH_SECRET"],
+        message: "Production requires a unique refresh-token secret.",
+      });
+    }
+
+    if (configuration.NODE_ENV === "production" && !configuration.COOKIE_SECURE) {
+      context.addIssue({
+        code: "custom",
+        path: ["COOKIE_SECURE"],
+        message: "Production authentication cookies must be secure.",
+      });
+    }
+
+    if (configuration.COOKIE_SAME_SITE === "none" && !configuration.COOKIE_SECURE) {
+      context.addIssue({
+        code: "custom",
+        path: ["COOKIE_SAME_SITE"],
+        message: "SameSite=None cookies must also be secure.",
+      });
+    }
+  });
 
 const parsed = envSchema.safeParse(process.env);
 

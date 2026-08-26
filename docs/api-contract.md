@@ -15,7 +15,23 @@ All endpoints are versioned under `/api/v1`. Only the health endpoint is impleme
 }
 ```
 
-## Implemented operations endpoint
+## Implemented endpoints
+
+### Authentication
+
+| Method | Route | Authentication | Behavior |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/register` | Public, rate limited | Validate, create student, set access/refresh cookies |
+| `POST` | `/api/v1/auth/login` | Public, rate limited | Verify bcrypt password and create a refresh family |
+| `POST` | `/api/v1/auth/refresh` | Refresh cookie | Rotate the refresh session and replace both cookies |
+| `POST` | `/api/v1/auth/logout` | Optional refresh cookie | Revoke the presented session and clear cookies |
+| `GET` | `/api/v1/auth/session` | Access cookie | Return the active public user record |
+| `POST` | `/api/v1/auth/change-password` | Access cookie | Verify current password, revoke older sessions, rotate current session |
+| `DELETE` | `/api/v1/account` | Access cookie | Delete the user and active refresh sessions |
+
+Authentication responses never include raw JWTs or password hashes.
+
+### Operations
 
 ### `GET /api/v1/health`
 
@@ -48,8 +64,8 @@ Example connected response:
 
 | Group | Representative endpoints |
 | --- | --- |
-| Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/refresh` |
-| Profile | `GET/PATCH /profile`, `DELETE /account`, `GET /data-export` |
+| Auth | Implemented routes described above |
+| Profile | `GET/PATCH /profile`, `GET /data-export` |
 | GitHub | `GET /integrations/github/start`, callback; `POST /sync`; `DELETE /connection` |
 | Coding | `PUT /coding-profiles/:provider`, `POST /sync`, `POST /manual-import` |
 | Resumes | `POST /resumes`, `GET/PATCH/DELETE /resumes/:id`, `POST /resumes/:id/confirm` |

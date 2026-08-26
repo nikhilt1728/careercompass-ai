@@ -7,7 +7,7 @@ export function errorHandler(error, req, res, next) {
   const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
   const production = process.env.NODE_ENV === "production";
 
-  if (!production) {
+  if (!production && statusCode >= 500) {
     console.error(`[${req.id}]`, error);
   }
 
@@ -19,7 +19,7 @@ export function errorHandler(error, req, res, next) {
         ? "An unexpected server error occurred."
         : error.message || "An unexpected server error occurred.",
     error: error.code || "INTERNAL_SERVER_ERROR",
-    details: null,
+    details: error.details ?? null,
     requestId: req.id,
   });
 }

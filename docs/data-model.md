@@ -5,6 +5,7 @@ The models below are the planned MongoDB boundaries from the product specificati
 | Model | Key responsibilities |
 | --- | --- |
 | User | Email, password hash, roles, session metadata, status |
+| RefreshSession | Hashed token identifier, user, rotation family, expiry, revocation, replacement reference |
 | UserProfile | Name, headline, education, links, contact visibility, preferences |
 | LinkedAccount | Provider identity, encrypted tokens where required, synchronization status |
 | RepositorySnapshot | Repository evidence, topics, languages, metrics, capture time |
@@ -28,3 +29,9 @@ The models below are the planned MongoDB boundaries from the product specificati
 - Use timestamps, indexes, unique constraints, status enums, and explicit schema versions.
 - Store analysis snapshots immutably so a result can be reproduced and explained later.
 - Preserve evidence provenance, recency, confidence, and user confirmation separately from a canonical skill.
+
+## Implemented in Milestone 2
+
+`User` stores normalized unique email addresses, bcrypt hashes, roles, status, a token-version counter, and password-change time. Password hashes and token versions are excluded from normal queries.
+
+`RefreshSession` stores only a SHA-256 hash of the JWT identifier, never the raw refresh token. Each session belongs to a rotation family and records expiry, revocation, and replacement. A TTL index removes expired sessions, while replay detection revokes the active family.

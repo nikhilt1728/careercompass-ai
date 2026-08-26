@@ -44,6 +44,30 @@ Browser
 
 The client uses the Vite development proxy by default. Production deployments set `VITE_API_BASE_URL` to the API origin. The API allows only the configured `CLIENT_URL` through CORS.
 
+## Authentication flow
+
+```text
+Register or login
+  -> validate request with Zod
+  -> hash/compare password with bcrypt
+  -> issue short-lived access JWT + rotating refresh JWT
+  -> store only hashed refresh identifier in MongoDB
+  -> set both tokens as HTTP-only cookies
+
+Protected request
+  -> verify access signature, issuer, audience, type, and expiry
+  -> reload active user and compare token version
+  -> apply role and entity-ownership authorization
+
+Refresh
+  -> verify refresh JWT and stored session
+  -> atomically revoke used session
+  -> persist replacement in the same family
+  -> reject replay and revoke the active family
+```
+
+The client restores a session on startup and retries once through the refresh endpoint when its access cookie has expired. Tokens are never written to local storage or returned in response JSON.
+
 ## Module boundaries
 
 - Routes map URLs to controllers.

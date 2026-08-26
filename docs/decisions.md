@@ -8,6 +8,15 @@
 - Local development uses MongoDB through Docker Compose by default. No production hosting choice is implied.
 - The health endpoint reports connection state without exposing database credentials, hostnames, or record data.
 
+## Milestone 2 decisions
+
+- Access and refresh tokens use separate HS256 secrets, strict issuer/audience/type validation, and configurable short lifetimes.
+- Both tokens use HTTP-only cookies; application JavaScript cannot read them. SameSite is `lax` for the current same-site local topology.
+- Raw refresh tokens are not persisted. MongoDB stores hashes of their random JWT identifiers and a rotation family.
+- Refresh replay revokes the active family. Password changes increment the user's token version and revoke all older sessions.
+- Public authentication endpoints are rate limited outside tests. Production mode refuses placeholder secrets or insecure cookies.
+- Production cookie domain, same-site mode, HTTPS topology, and any additional CSRF mechanism remain an owner decision before deployment.
+
 ## Owner decisions required before later milestones
 
 | Area | Decision needed |
