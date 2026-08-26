@@ -2,13 +2,13 @@
 
 CareerCompass AI consolidates developer evidence from resumes, certificates, GitHub, and coding platforms. It will use that evidence to produce explainable, deterministic job-match and readiness scores, prioritized recommendations, a learning roadmap, and an owner-controlled public portfolio.
 
-This repository currently implements **Milestones 1-2: Foundation and Authentication**. The foundation slice is:
+This repository currently implements **Milestones 1-3: Foundation, Authentication, and Profile**. The foundation slice is:
 
 ```text
 Browser -> React API service -> GET /api/v1/health -> Express -> MongoDB status -> rendered response
 ```
 
-Authentication now includes registration, login, logout, session restoration, refresh-token rotation and replay detection, password changes, account deletion, student/admin roles, ownership middleware, protected client routes, and real MongoDB persistence. Provider integration, profile evidence, document processing, scoring, and OpenAI behavior are not implemented yet.
+Authentication includes registration, login, logout, secure session rotation, password changes, deletion, roles, and protected routes. Students can also maintain education, links, career preferences, private-by-default contact visibility, and deterministic profile completion. Provider evidence, documents, scoring, and AI guidance arrive in later milestones.
 
 ## Prerequisites
 

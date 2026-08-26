@@ -29,9 +29,10 @@ export function AppLayout() {
 
           <nav aria-label="Primary navigation" className="flex items-center gap-1">
             {user ? (
-              <NavLink className={navigationClass} to="/dashboard">
-                Dashboard
-              </NavLink>
+              <>
+                <NavLink className={navigationClass} to="/dashboard">Dashboard</NavLink>
+                <NavLink className={navigationClass} to="/profile">Profile</NavLink>
+              </>
             ) : (
               <>
                 <NavLink className={navigationClass} to="/login">

@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { changePasswordFormSchema } from "../auth/schemas.js";
 import { useAuth } from "../auth/useAuth.js";
 import { FormField } from "../components/auth/FormField.jsx";
@@ -73,9 +74,10 @@ export function DashboardPage() {
           <p className="mt-2 text-sm leading-6 text-muted">Private API routes verify authentication and authorization directly.</p>
         </article>
         <article className="rounded-2xl border border-blue-200 bg-blue-50 p-5">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Next milestone</p>
-          <h2 className="mt-4 text-xl font-extrabold text-ink">Profile foundation</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">Education, links, visibility, completion, and settings are intentionally next.</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Profile</p>
+          <h2 className="mt-4 text-xl font-extrabold text-ink">Complete your foundation</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">Add education, links, goals, and explicit visibility preferences.</p>
+          <Link to="/profile" className="mt-4 inline-block text-sm font-bold text-brand-dark">Edit profile →</Link>
         </article>
       </section>
 

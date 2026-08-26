@@ -2,7 +2,7 @@
 
 - [x] **1. Foundation** - npm workspaces, React/Vite/Tailwind, Express, MongoDB connection, CORS, common errors, health endpoint, real client-server call, documentation, tests, and builds.
 - [x] **2. Authentication** - user model, register/login/logout/refresh, secure cookies, ownership middleware, and protected client routes.
-- [ ] **3. Profile** - profile, education, links, visibility, settings, completion, and complete UI states.
+- [x] **3. Profile** - profile, education, links, visibility, settings, completion, and complete UI states.
 - [ ] **4. Providers** - GitHub OAuth, Codeforces API, isolated LeetCode/manual adapter, snapshots, and classified synchronization jobs.
 - [ ] **5. Documents** - private resume/certificate storage, PDF/DOCX validation and parsing, review, and confirmation.
 - [ ] **6. Skill evidence** - taxonomy, aliases, evidence provenance, confidence, and inspection/correction UI.

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import bcrypt from "bcrypt";
 import { RefreshSession } from "../models/RefreshSession.js";
 import { User } from "../models/User.js";
+import { UserProfile } from "../models/UserProfile.js";
 import { ApiError } from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 import {
@@ -253,6 +254,7 @@ export const authService = {
   },
 
   async deleteAccount(userId) {
+    await UserProfile.deleteOne({ user: userId });
     await RefreshSession.deleteMany({ user: userId });
     await User.deleteOne({ _id: userId });
   },

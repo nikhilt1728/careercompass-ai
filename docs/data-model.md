@@ -35,3 +35,7 @@ The models below are the planned MongoDB boundaries from the product specificati
 `User` stores normalized unique email addresses, bcrypt hashes, roles, status, a token-version counter, and password-change time. Password hashes and token versions are excluded from normal queries.
 
 `RefreshSession` stores only a SHA-256 hash of the JWT identifier, never the raw refresh token. Each session belongs to a rotation family and records expiry, revocation, and replacement. A TTL index removes expired sessions, while replay detection revokes the active family.
+
+## Implemented in Milestone 3
+
+`UserProfile` is a separate one-to-one owner document containing basic profile data, education, links, career preferences, explicit visibility flags, and a deterministic completion snapshot. Contact visibility defaults to false.

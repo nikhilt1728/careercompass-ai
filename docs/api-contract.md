@@ -31,6 +31,15 @@ All endpoints are versioned under `/api/v1`. Only the health endpoint is impleme
 
 Authentication responses never include raw JWTs or password hashes.
 
+### Profile
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `GET` | `/api/v1/profile` | Load or initialize the authenticated owner's private profile |
+| `PATCH` | `/api/v1/profile` | Validate and update profile, education, links, goals, visibility, and completion |
+
+Profile completion is deterministic and reports both a percentage and the exact missing fields.
+
 ### Operations
 
 ### `GET /api/v1/health`

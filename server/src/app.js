@@ -9,12 +9,14 @@ import { requestId } from "./middleware/requestId.js";
 import { createApiRouter } from "./routes/index.js";
 import { authService } from "./services/authService.js";
 import { getDatabaseHealth } from "./services/databaseHealth.js";
+import { profileService } from "./services/profileService.js";
 
 export function createApp(overrides = {}) {
   const app = express();
   const dependencies = {
     auth: overrides.auth ?? authService,
     databaseHealth: overrides.databaseHealth ?? getDatabaseHealth,
+    profiles: overrides.profiles ?? profileService,
   };
 
   app.disable("x-powered-by");

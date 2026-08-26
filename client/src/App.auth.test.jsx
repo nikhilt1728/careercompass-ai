@@ -12,6 +12,7 @@ import {
   restoreSession,
 } from "./lib/authApi.js";
 import { getHealth } from "./lib/healthApi.js";
+import { getProfile, updateProfile } from "./lib/profileApi.js";
 
 vi.mock("./lib/healthApi.js", () => ({
   getHealth: vi.fn(),
@@ -24,6 +25,11 @@ vi.mock("./lib/authApi.js", () => ({
   logoutAccount: vi.fn(),
   registerAccount: vi.fn(),
   restoreSession: vi.fn(),
+}));
+
+vi.mock("./lib/profileApi.js", () => ({
+  getProfile: vi.fn(),
+  updateProfile: vi.fn(),
 }));
 
 const student = {
@@ -50,6 +56,19 @@ const healthyResponse = {
   requestId: "request-id",
 };
 
+const emptyProfile = {
+  fullName: "",
+  headline: "",
+  bio: "",
+  location: "",
+  phone: "",
+  education: [],
+  links: { github: "", linkedin: "", website: "" },
+  visibility: { email: false, phone: false, location: false },
+  preferences: { targetRoles: [], workModes: [], weeklyLearningHours: 5 },
+  completion: { percentage: 0, missingFields: ["fullName"] },
+};
+
 function renderApp(route = "/") {
   return render(
     <MemoryRouter initialEntries={[route]}>
@@ -65,6 +84,7 @@ describe("CareerCompass application", () => {
     vi.clearAllMocks();
     restoreSession.mockResolvedValue(null);
     getHealth.mockResolvedValue(healthyResponse);
+    getProfile.mockResolvedValue(emptyProfile);
   });
 
   it("renders the live API and database health response", async () => {
@@ -154,5 +174,27 @@ describe("CareerCompass application", () => {
       }),
     ).toBeInTheDocument();
     expect(logoutAccount).toHaveBeenCalledOnce();
+  });
+
+  it("loads and saves the authenticated student's profile", async () => {
+    const user = userEvent.setup();
+    restoreSession.mockResolvedValue(student);
+    updateProfile.mockResolvedValue({
+      ...emptyProfile,
+      fullName: "Nikhil Reddy",
+      completion: { percentage: 13, missingFields: [] },
+    });
+    renderApp("/profile");
+
+    const nameInput = await screen.findByLabelText("Full name");
+    await user.type(nameInput, "Nikhil Reddy");
+    await user.click(screen.getByRole("button", { name: "Save profile" }));
+
+    expect(
+      await screen.findByText("Profile saved and completion recalculated."),
+    ).toBeInTheDocument();
+    expect(updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ fullName: "Nikhil Reddy" }),
+    );
   });
 });
