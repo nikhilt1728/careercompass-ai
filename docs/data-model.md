@@ -58,3 +58,7 @@ The models below are the planned MongoDB boundaries from the product specificati
 ## Implemented in Milestone 7
 
 `JobDescription` stores original untrusted text plus an owner-reviewable `jd-parser-v1` requirement structure. `MatchAnalysis` is immutable: it stores `job-match-v1`, evaluation time, input snapshots, category scores/contributions, skill comparisons, evidence IDs, missing-data flags, and explanation. Re-running analysis never mutates history.
+
+## Implemented in Milestone 8
+
+`GuidanceReport` links one immutable analysis to deterministic priorities, resume/project recommendations, AI mode/status/model, safe failure code, evidence IDs, and the unchanged scoring version. `LearningRoadmap` stores five ordered phases with evidence-aware tasks, prerequisites, effort, target dates, progress, completion timestamps, and expected later impact. Regeneration preserves task progress.

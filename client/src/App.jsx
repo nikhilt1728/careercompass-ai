@@ -11,6 +11,7 @@ import { IntegrationsPage } from "./pages/IntegrationsPage.jsx";
 import { DocumentsPage } from "./pages/DocumentsPage.jsx";
 import { SkillsPage } from "./pages/SkillsPage.jsx";
 import { JobAnalysisPage } from "./pages/JobAnalysisPage.jsx";
+import { GuidancePage } from "./pages/GuidancePage.jsx";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="skills" element={<SkillsPage />} />
           <Route path="jobs" element={<JobAnalysisPage />} />
+          <Route path="guidance" element={<GuidancePage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

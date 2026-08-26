@@ -53,6 +53,11 @@ const envSchema = z
     S3_ACCESS_KEY_ID: z.string().trim().optional().transform((value) => value || undefined),
     S3_SECRET_ACCESS_KEY: z.string().trim().optional().transform((value) => value || undefined),
     S3_FORCE_PATH_STYLE: booleanFromEnvironment.default(false),
+    OPENAI_API_KEY: z.string().trim().optional().transform((value) => value || undefined),
+    OPENAI_MODEL: z.string().trim().min(1).default("gpt-5.6-terra"),
+    OPENAI_REASONING_EFFORT: z.enum(["none", "low", "medium", "high"]).default("low"),
+    OPENAI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
+    OPENAI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(500).max(16_000).default(4_000),
   })
   .superRefine((configuration, context) => {
     if (

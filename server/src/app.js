@@ -14,6 +14,7 @@ import { integrationService } from "./services/integrationService.js";
 import { documentService } from "./services/documentService.js";
 import { skillService } from "./services/skillService.js";
 import { matchService } from "./services/matchService.js";
+import { guidanceService } from "./services/guidanceService.js";
 
 export function createApp(overrides = {}) {
   const app = express();
@@ -25,6 +26,7 @@ export function createApp(overrides = {}) {
     documents: overrides.documents ?? documentService,
     skills: overrides.skills ?? skillService,
     matches: overrides.matches ?? matchService,
+    guidance: overrides.guidance ?? guidanceService,
   };
 
   app.disable("x-powered-by");

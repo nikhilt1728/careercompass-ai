@@ -94,6 +94,10 @@ The `skills-v1` taxonomy normalizes known aliases deterministically. Eligible sn
 
 Job text is stored as untrusted data and parsed into `jd-parser-v1` requirements. The owner can review explicit skill lists before setting the job ready. `matchService` snapshots eligible evidence and calls the pure `job-match-v1` engine; it then persists a new immutable result. Numeric scoring has no AI dependency. Later explanation or guidance can describe this stored result but cannot change it.
 
+## Optional AI and roadmap pipeline
+
+`guidanceService` derives ordered gaps and safe fallback recommendations directly from an immutable analysis, then optionally sends a minimized context to the isolated OpenAI Responses adapter. Strict schema output receives a second grounding validation before it can replace wording. The unchanged score version remains linked to the report. A deterministic five-phase roadmap turns priorities into tasks and preserves owner progress across regeneration. See `docs/ai-safety.md`.
+
 ## Data pipeline
 
 1. Ingest provider data, private files, and user corrections with source timestamps.

@@ -93,6 +93,17 @@ Provider snapshots, confirmed resume text, and confirmed certificate metadata ar
 
 An unconfirmed parsed draft returns `JOB_REVIEW_REQUIRED` when analysis is attempted. Every result includes the overall score, six weighted categories, contributions, matching/partial/missing skills, selected evidence, confidence, missing-data flags, scoring version, and input snapshot. See `docs/scoring.md` for the exact contract.
 
+### Guidance and roadmap
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `GET` | `/api/v1/guidance` | Load analyses, guidance reports, roadmaps, and truthful AI availability |
+| `POST` | `/api/v1/guidance/analyses/:analysisId/generate` | Generate deterministic priorities/recommendations/roadmap, optionally AI-augment wording |
+| `PATCH` | `/api/v1/guidance/roadmaps/:roadmapId/tasks/:taskId` | Persist owner-only task progress and completion time |
+| `POST` | `/api/v1/guidance/jobs/:jobId/ai-extract` | Create a strict structured AI draft and return the job to review-required state |
+
+AI absence or failure never blocks deterministic guidance and never changes a score. See `docs/ai-safety.md` for request minimization, schema validation, grounding, and failure classifications.
+
 ### Operations
 
 ### `GET /api/v1/health`
@@ -132,7 +143,7 @@ Example connected response:
 | Resumes and certificates | Implemented private document routes described above |
 | Jobs and matches | Implemented deterministic analysis routes described above |
 | Readiness analysis | `GET /readiness/latest`, `GET /readiness/history` |
-| Guidance | `POST /recommendations`, `POST/GET/PATCH /roadmaps` |
+| Guidance | Implemented evidence-backed guidance and roadmap routes described above |
 | Portfolio | `GET/PATCH /portfolio`, `POST /portfolio/publish`, `GET /public/:slug` |
 | Operations | `GET /jobs/:jobId/status`, `POST /jobs/:jobId/retry`, `GET /health` |
 

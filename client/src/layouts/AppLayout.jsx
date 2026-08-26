@@ -36,6 +36,7 @@ export function AppLayout() {
                 <NavLink className={navigationClass} to="/documents">Documents</NavLink>
                 <NavLink className={navigationClass} to="/skills">Skills</NavLink>
                 <NavLink className={navigationClass} to="/jobs">Jobs</NavLink>
+                <NavLink className={navigationClass} to="/guidance">Roadmap</NavLink>
               </>
             ) : (
               <>

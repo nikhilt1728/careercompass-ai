@@ -7,7 +7,7 @@
 - [x] **5. Documents** - private resume/certificate storage, PDF/DOCX validation and parsing, review, and confirmation.
 - [x] **6. Skill evidence** - taxonomy, aliases, evidence provenance, confidence, and inspection/correction UI.
 - [x] **7. Job matching** - job parsing, deterministic versioned score, category breakdown, missing skills, history, and boundary tests.
-- [ ] **8. AI guidance** - Responses API, strict structured extraction, explanations, recommendations, and roadmap language with safe fallbacks.
+- [x] **8. AI guidance** - Responses API, strict structured extraction, explanations, recommendations, and roadmap language with safe fallbacks.
 - [ ] **9. Readiness and portfolio** - readiness snapshots/charts plus an owner-controlled public portfolio.
 - [ ] **10. Production quality** - security review, full test suite, CI, Docker, accessibility, performance measurement, deployment, and complete documentation.
 

@@ -18,6 +18,11 @@ const jobDescriptionSchema = new mongoose.Schema(
     },
     status: { type: String, enum: ["review_required", "ready"], default: "review_required" },
     parserVersion: { type: String, default: "jd-parser-v1" },
+    extraction: {
+      mode: { type: String, enum: ["deterministic", "ai_draft"], default: "deterministic" },
+      model: { type: String, default: "" },
+      warnings: { type: [String], default: [] },
+    },
     confirmedAt: { type: Date, default: null },
   },
   { timestamps: true, versionKey: false },
