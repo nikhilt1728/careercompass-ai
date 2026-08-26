@@ -44,6 +44,15 @@ const envSchema = z
     CODEFORCES_API_URL: z.string().url().default("https://codeforces.com/api"),
     PROVIDER_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(30_000).default(10_000),
     INTEGRATION_ENCRYPTION_KEY: z.string().min(32).default(developmentIntegrationKey),
+    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
+    LOCAL_STORAGE_PATH: z.string().min(1).default(".data/private-uploads"),
+    MAX_UPLOAD_BYTES: z.coerce.number().int().min(100_000).max(20_000_000).default(5_000_000),
+    S3_BUCKET: z.string().trim().optional().transform((value) => value || undefined),
+    S3_REGION: z.string().trim().default("us-east-1"),
+    S3_ENDPOINT: z.string().url().optional().or(z.literal("")).transform((value) => value || undefined),
+    S3_ACCESS_KEY_ID: z.string().trim().optional().transform((value) => value || undefined),
+    S3_SECRET_ACCESS_KEY: z.string().trim().optional().transform((value) => value || undefined),
+    S3_FORCE_PATH_STYLE: booleanFromEnvironment.default(false),
   })
   .superRefine((configuration, context) => {
     if (
@@ -100,6 +109,22 @@ const envSchema = z
         code: "custom",
         path: ["GITHUB_CLIENT_ID"],
         message: "GitHub client ID and secret must be configured together.",
+      });
+    }
+
+    if (configuration.STORAGE_DRIVER === "s3" && !configuration.S3_BUCKET) {
+      context.addIssue({
+        code: "custom",
+        path: ["S3_BUCKET"],
+        message: "S3 storage requires a bucket.",
+      });
+    }
+
+    if (Boolean(configuration.S3_ACCESS_KEY_ID) !== Boolean(configuration.S3_SECRET_ACCESS_KEY)) {
+      context.addIssue({
+        code: "custom",
+        path: ["S3_ACCESS_KEY_ID"],
+        message: "S3 access key ID and secret must be configured together.",
       });
     }
   });

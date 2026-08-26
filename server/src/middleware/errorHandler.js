@@ -4,7 +4,12 @@ export function errorHandler(error, req, res, next) {
     return;
   }
 
-  const statusCode = Number.isInteger(error.statusCode) ? error.statusCode : 500;
+  const uploadTooLarge = error.code === "LIMIT_FILE_SIZE";
+  const statusCode = uploadTooLarge
+    ? 413
+    : Number.isInteger(error.statusCode)
+      ? error.statusCode
+      : 500;
   const production = process.env.NODE_ENV === "production";
 
   if (!production && statusCode >= 500) {
@@ -18,7 +23,7 @@ export function errorHandler(error, req, res, next) {
       statusCode >= 500 && production
         ? "An unexpected server error occurred."
         : error.message || "An unexpected server error occurred.",
-    error: error.code || "INTERNAL_SERVER_ERROR",
+    error: uploadTooLarge ? "UPLOAD_TOO_LARGE" : error.code || "INTERNAL_SERVER_ERROR",
     details: error.details ?? null,
     requestId: req.id,
   });

@@ -46,3 +46,7 @@ The models below are the planned MongoDB boundaries from the product specificati
 - `RepositorySnapshot` stores the latest normalized GitHub repository evidence per owner and provider repository ID. `publicSelected` is an owner-controlled preference; snapshots remain private until portfolio publication.
 - `CodingProfileSnapshot` stores the latest normalized Codeforces or owner-supplied LeetCode metrics with provenance and limitations.
 - `SyncJob` records provider, operation, attempts, status, timing, and a safe error classification. Active duplicate provider jobs are rejected.
+
+## Implemented in Milestone 5
+
+`Resume` versions preserve the private storage key, content digest, byte-validated file type, extracted text, parser provenance, review state, and owner confirmation time. `Certificate` stores private file metadata, owner-reviewed issuer/date details, an explicit owner-supplied verification state, and a future public-selection flag that defaults to false. Storage keys never appear in API JSON.

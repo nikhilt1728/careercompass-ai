@@ -57,6 +57,19 @@ All integration routes require an authenticated owner session.
 
 Provider failures use stable classifications such as `PROVIDER_TIMEOUT`, `PROVIDER_RATE_LIMITED`, `PROVIDER_AUTH_REVOKED`, `PROVIDER_MALFORMED_RESPONSE`, and `PROVIDER_UNAVAILABLE` without leaking tokens or upstream response bodies.
 
+### Private documents
+
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `POST/GET` | `/api/v1/documents/resumes` | Upload a byte-validated PDF/DOCX or list private versions |
+| `GET/PATCH/DELETE` | `/api/v1/documents/resumes/:resumeId` | Load, owner-review, or remove resume text and file |
+| `POST` | `/api/v1/documents/resumes/:resumeId/confirm` | Confirm reviewed text when sufficient evidence exists |
+| `POST/GET` | `/api/v1/documents/certificates` | Upload a PDF/image with metadata or list private certificates |
+| `PATCH/DELETE` | `/api/v1/documents/certificates/:certificateId` | Review/confirm metadata or remove the certificate |
+| `GET` | `/api/v1/documents/{resumes|certificates}/:documentId/download` | Owner-only attachment response with private no-store caching |
+
+Uploads use memory-bounded multipart handling, magic-byte type detection, randomized private keys, and a configurable size limit. Resume extraction is always reviewable and cannot be confirmed with insufficient text. Download responses are binary and therefore intentionally do not use the JSON response envelope.
+
 ### Operations
 
 ### `GET /api/v1/health`
@@ -93,8 +106,7 @@ Example connected response:
 | Auth | Implemented routes described above |
 | Profile | `GET/PATCH /profile`, `GET /data-export` |
 | GitHub and coding | Implemented routes described above |
-| Resumes | `POST /resumes`, `GET/PATCH/DELETE /resumes/:id`, `POST /resumes/:id/confirm` |
-| Certificates | `POST/GET/PATCH/DELETE /certificates` |
+| Resumes and certificates | Implemented private document routes described above |
 | Jobs | `POST/GET/PATCH/DELETE /jobs`, `POST /jobs/:id/analyze` |
 | Analysis | `GET /matches/:id`, `GET /readiness/latest`, `GET /readiness/history` |
 | Guidance | `POST /recommendations`, `POST/GET/PATCH /roadmaps` |

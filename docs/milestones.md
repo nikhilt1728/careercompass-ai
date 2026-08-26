@@ -4,7 +4,7 @@
 - [x] **2. Authentication** - user model, register/login/logout/refresh, secure cookies, ownership middleware, and protected client routes.
 - [x] **3. Profile** - profile, education, links, visibility, settings, completion, and complete UI states.
 - [x] **4. Providers** - GitHub OAuth, Codeforces API, isolated LeetCode/manual adapter, snapshots, and classified synchronization jobs.
-- [ ] **5. Documents** - private resume/certificate storage, PDF/DOCX validation and parsing, review, and confirmation.
+- [x] **5. Documents** - private resume/certificate storage, PDF/DOCX validation and parsing, review, and confirmation.
 - [ ] **6. Skill evidence** - taxonomy, aliases, evidence provenance, confidence, and inspection/correction UI.
 - [ ] **7. Job matching** - job parsing, deterministic versioned score, category breakdown, missing skills, history, and boundary tests.
 - [ ] **8. AI guidance** - Responses API, strict structured extraction, explanations, recommendations, and roadmap language with safe fallbacks.

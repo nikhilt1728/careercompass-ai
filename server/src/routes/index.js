@@ -4,6 +4,7 @@ import { createAuthRouter } from "./authRoutes.js";
 import { createHealthRouter } from "./healthRoutes.js";
 import { createProfileRouter } from "./profileRoutes.js";
 import { createIntegrationRouter } from "./integrationRoutes.js";
+import { createDocumentRouter } from "./documentRoutes.js";
 
 export function createApiRouter(dependencies) {
   const router = Router();
@@ -12,5 +13,6 @@ export function createApiRouter(dependencies) {
   router.use("/health", createHealthRouter(dependencies));
   router.use("/profile", createProfileRouter(dependencies));
   router.use("/integrations", createIntegrationRouter(dependencies));
+  router.use("/documents", createDocumentRouter(dependencies));
   return router;
 }

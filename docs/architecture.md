@@ -82,6 +82,10 @@ The client restores a session on startup and retries once through the refresh en
 
 Provider-specific HTTP and normalization live in isolated adapters. Controllers translate HTTP, while `integrationService` owns connection, ownership, snapshot, and sync-job behavior. GitHub uses OAuth with encrypted tokens; Codeforces uses only its public API; LeetCode has a manual-import adapter with explicit provenance. Provider content is treated as untrusted data and never as instructions.
 
+## Private document boundary
+
+Multipart files are size-limited in memory, checked by bytes rather than filename, parsed by an isolated PDF/DOCX service, and stored under randomized owner-scoped keys outside the public client directory. Local filesystem storage is available for development; the same service uses a private S3-compatible bucket in deployment. API ownership is rechecked for every read, review, confirmation, download, and deletion. Parsed text is evidence awaiting owner review, not a verified claim.
+
 ## Data pipeline
 
 1. Ingest provider data, private files, and user corrections with source timestamps.

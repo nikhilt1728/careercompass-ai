@@ -8,6 +8,7 @@ import { NotFoundPage } from "./pages/NotFoundPage.jsx";
 import { ProfilePage } from "./pages/ProfilePage.jsx";
 import { RegisterPage } from "./pages/RegisterPage.jsx";
 import { IntegrationsPage } from "./pages/IntegrationsPage.jsx";
+import { DocumentsPage } from "./pages/DocumentsPage.jsx";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
           <Route path="integrations" element={<IntegrationsPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
