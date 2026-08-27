@@ -17,6 +17,9 @@ import { matchService } from "./services/matchService.js";
 import { guidanceService } from "./services/guidanceService.js";
 import { readinessService } from "./services/readinessService.js";
 import { portfolioService } from "./services/portfolioService.js";
+import { operationService } from "./services/operationService.js";
+import { rejectUnsafeKeys, requireRequestedWith } from "./middleware/requestSafety.js";
+import { requestLogger } from "./middleware/requestLogger.js";
 
 export function createApp(overrides = {}) {
   const app = express();
@@ -31,11 +34,13 @@ export function createApp(overrides = {}) {
     guidance: overrides.guidance ?? guidanceService,
     readiness: overrides.readiness ?? readinessService,
     portfolios: overrides.portfolios ?? portfolioService,
+    operations: overrides.operations ?? operationService,
   };
 
   app.disable("x-powered-by");
   app.set("trust proxy", env.TRUST_PROXY ? 1 : false);
   app.use(requestId);
+  app.use(requestLogger);
   app.use(helmet());
   app.use(
     cors({
@@ -45,6 +50,8 @@ export function createApp(overrides = {}) {
   );
   app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
+  app.use(rejectUnsafeKeys);
+  app.use(requireRequestedWith);
 
   app.use("/api/v1", createApiRouter(dependencies));
 

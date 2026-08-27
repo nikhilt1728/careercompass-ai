@@ -58,6 +58,11 @@ const envSchema = z
     OPENAI_REASONING_EFFORT: z.enum(["none", "low", "medium", "high"]).default("low"),
     OPENAI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
     OPENAI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(500).max(16_000).default(4_000),
+    QUEUE_DRIVER: z.enum(["inline", "redis"]).default("inline"),
+    REDIS_URL: z.string().url().default("redis://127.0.0.1:6379"),
+    JOB_QUEUE_NAME: z.string().trim().min(1).max(100).default("careercompass-operations"),
+    WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
+    ERROR_MONITORING_DSN: z.string().url().optional().or(z.literal("")).transform((value) => value || undefined),
   })
   .superRefine((configuration, context) => {
     if (
@@ -130,6 +135,14 @@ const envSchema = z
         code: "custom",
         path: ["S3_ACCESS_KEY_ID"],
         message: "S3 access key ID and secret must be configured together.",
+      });
+    }
+
+    if (configuration.NODE_ENV === "production" && configuration.QUEUE_DRIVER !== "redis") {
+      context.addIssue({
+        code: "custom",
+        path: ["QUEUE_DRIVER"],
+        message: "Production requires the Redis-backed worker queue.",
       });
     }
   });

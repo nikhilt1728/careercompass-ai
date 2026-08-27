@@ -1,17 +1,78 @@
 services:
   mongodb:
     image: mongo:8
-    container_name: careercompass-mongodb
     restart: unless-stopped
-    ports:
-      - "27017:27017"
-    volumes:
-      - careercompass-mongodb-data:/data/db
+    ports: ["${MONGODB_HOST_PORT:-27017}:27017"]
+    volumes: ["careercompass-mongodb-data:/data/db"]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 5s
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    ports: ["6379:6379"]
+    volumes: ["careercompass-redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    restart: unless-stopped
+    ports: ["4000:4000"]
+    environment: &careercompass-environment
+      NODE_ENV: development
+      PORT: 4000
+      CLIENT_URL: http://localhost:8080
+      MONGODB_URI: mongodb://mongodb:27017/careercompass
+      JWT_ACCESS_SECRET: compose-only-access-secret-change-before-deploying
+      JWT_REFRESH_SECRET: compose-only-refresh-secret-change-before-deploy
+      INTEGRATION_ENCRYPTION_KEY: compose-only-integration-key-change-before-deploy
+      COOKIE_SECURE: "false"
+      TRUST_PROXY: "true"
+      QUEUE_DRIVER: redis
+      REDIS_URL: redis://redis:6379
+      STORAGE_DRIVER: local
+      LOCAL_STORAGE_PATH: /app/.data/private-uploads
+      GITHUB_CALLBACK_URL: http://localhost:4000/api/v1/integrations/github/callback
+    volumes: ["careercompass-private-uploads:/app/.data/private-uploads"]
+    depends_on:
+      mongodb: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>{if(!r.ok)process.exit(1)})"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+    restart: unless-stopped
+    environment: *careercompass-environment
+    volumes: ["careercompass-private-uploads:/app/.data/private-uploads"]
+    depends_on:
+      mongodb: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    restart: unless-stopped
+    ports: ["8080:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
 volumes:
   careercompass-mongodb-data:
+  careercompass-redis-data:
+  careercompass-private-uploads:

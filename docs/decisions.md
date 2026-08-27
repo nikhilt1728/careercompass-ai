@@ -15,18 +15,26 @@
 - Raw refresh tokens are not persisted. MongoDB stores hashes of their random JWT identifiers and a rotation family.
 - Refresh replay revokes the active family. Password changes increment the user's token version and revoke all older sessions.
 - Public authentication endpoints are rate limited outside tests. Production mode refuses placeholder secrets or insecure cookies.
-- Production cookie domain, same-site mode, HTTPS topology, and any additional CSRF mechanism remain an owner decision before deployment.
+- Production cookie domain, same-site mode, and HTTPS topology remain deployment decisions. State-changing browser requests also require an application origin marker; strict CORS and SameSite cookies provide complementary controls.
 
-## Owner decisions required before later milestones
+## Deployment decisions
 
 | Area | Decision needed |
 | --- | --- |
-| Storage | Cloudinary or an S3-compatible private object store |
+| Storage | S3-compatible private object store and retention/backups |
 | Sessions | Production client/API topology, cookie domain, and same-site policy |
 | LeetCode | Actual provider source and the supported manual JSON/CSV schema |
-| Scoring | Final weight configuration and initial taxonomy/scoring version |
+| Scoring | Governance for future versioned weight/taxonomy changes |
 | Portfolio | Default privacy and which contact fields may ever be published |
 | Deployment | Hosts for the client, API, worker, MongoDB, Redis, and object storage |
+
+## Production milestone decisions
+
+- Local development uses inline background operations; production configuration requires Redis and the separate worker.
+- Operation records are user-owned and contain only safe status/outcome references. BullMQ job IDs reuse the operation ID for duplicate resistance.
+- Public API documentation is served as OpenAPI 3.1 JSON without adding a runtime documentation UI dependency.
+- Structured request logs go to stdout with measured duration and a hashed user reference. Vendor monitoring is deliberately opt-in.
+- Account deletion removes all user-owned database records and best-effort deletes each private object before deleting the account. Export excludes password hashes, refresh secrets, encryption material, and provider token ciphertext.
 
 ## Known risks
 

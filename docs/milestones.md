@@ -9,6 +9,6 @@
 - [x] **7. Job matching** - job parsing, deterministic versioned score, category breakdown, missing skills, history, and boundary tests.
 - [x] **8. AI guidance** - Responses API, strict structured extraction, explanations, recommendations, and roadmap language with safe fallbacks.
 - [x] **9. Readiness and portfolio** - readiness snapshots/charts plus an owner-controlled public portfolio.
-- [ ] **10. Production quality** - security review, full test suite, CI, Docker, accessibility, performance measurement, deployment, and complete documentation.
+- [x] **10. Production quality** - security review, full test suite, CI, Docker, accessibility, measured request latency, deployment, worker operations, account portability/deletion, and complete documentation.
 
-Milestones are completed and verified one at a time. A checked item means the behavior, tests, builds, and documentation for that milestone have been completed; it does not imply later product features exist.
+Milestones were completed and verified one at a time. Every checked item has implementation, tests, builds, and documentation in this release; future changes must preserve these contracts or introduce an explicit version.

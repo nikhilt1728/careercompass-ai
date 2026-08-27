@@ -3,6 +3,20 @@ import bcrypt from "bcrypt";
 import { RefreshSession } from "../models/RefreshSession.js";
 import { User } from "../models/User.js";
 import { UserProfile } from "../models/UserProfile.js";
+import { Certificate } from "../models/Certificate.js";
+import { CodingProfileSnapshot } from "../models/CodingProfileSnapshot.js";
+import { GuidanceReport } from "../models/GuidanceReport.js";
+import { JobDescription } from "../models/JobDescription.js";
+import { LearningRoadmap } from "../models/LearningRoadmap.js";
+import { LinkedAccount } from "../models/LinkedAccount.js";
+import { MatchAnalysis } from "../models/MatchAnalysis.js";
+import { OperationJob } from "../models/OperationJob.js";
+import { Portfolio } from "../models/Portfolio.js";
+import { ReadinessSnapshot } from "../models/ReadinessSnapshot.js";
+import { RepositorySnapshot } from "../models/RepositorySnapshot.js";
+import { Resume } from "../models/Resume.js";
+import { SkillEvidence } from "../models/SkillEvidence.js";
+import { SyncJob } from "../models/SyncJob.js";
 import { ApiError } from "../utils/ApiError.js";
 import { env } from "../config/env.js";
 import {
@@ -12,6 +26,7 @@ import {
   verifyAccessToken,
   verifyRefreshToken,
 } from "./tokenService.js";
+import { privateStorage } from "./privateStorage.js";
 
 let dummyPasswordHashPromise;
 
@@ -254,8 +269,64 @@ export const authService = {
   },
 
   async deleteAccount(userId) {
-    await UserProfile.deleteOne({ user: userId });
-    await RefreshSession.deleteMany({ user: userId });
+    const [resumes, certificates] = await Promise.all([
+      Resume.find({ user: userId }).select("+storageKey").lean(),
+      Certificate.find({ user: userId }).select("+storageKey").lean(),
+    ]);
+    const storageResults = await Promise.allSettled(
+      [...resumes, ...certificates]
+        .filter((document) => document.storageKey)
+        .map((document) => privateStorage.delete(document.storageKey)),
+    );
+    if (storageResults.some((result) => result.status === "rejected")) {
+      throw new ApiError(503, "STORAGE_DELETE_FAILED", "Private files could not all be deleted. The account remains active; try again later.");
+    }
+    await Promise.all([
+      UserProfile.deleteMany({ user: userId }),
+      RefreshSession.deleteMany({ user: userId }),
+      LinkedAccount.deleteMany({ user: userId }),
+      RepositorySnapshot.deleteMany({ user: userId }),
+      CodingProfileSnapshot.deleteMany({ user: userId }),
+      SyncJob.deleteMany({ user: userId }),
+      Resume.deleteMany({ user: userId }),
+      Certificate.deleteMany({ user: userId }),
+      SkillEvidence.deleteMany({ user: userId }),
+      JobDescription.deleteMany({ user: userId }),
+      MatchAnalysis.deleteMany({ user: userId }),
+      GuidanceReport.deleteMany({ user: userId }),
+      LearningRoadmap.deleteMany({ user: userId }),
+      ReadinessSnapshot.deleteMany({ user: userId }),
+      Portfolio.deleteMany({ user: userId }),
+      OperationJob.deleteMany({ user: userId }),
+    ]);
     await User.deleteOne({ _id: userId });
+  },
+
+  async exportAccount(userId) {
+    const user = await User.findById(userId);
+    if (!user) throw new ApiError(404, "ACCOUNT_NOT_FOUND", "Account was not found.");
+    const queries = {
+      profile: UserProfile.findOne({ user: userId }).lean(),
+      linkedAccounts: LinkedAccount.find({ user: userId }).lean(),
+      repositories: RepositorySnapshot.find({ user: userId }).lean(),
+      codingProfiles: CodingProfileSnapshot.find({ user: userId }).lean(),
+      syncJobs: SyncJob.find({ user: userId }).lean(),
+      resumes: Resume.find({ user: userId }).lean(),
+      certificates: Certificate.find({ user: userId }).lean(),
+      skillEvidence: SkillEvidence.find({ user: userId }).lean(),
+      jobDescriptions: JobDescription.find({ user: userId }).lean(),
+      matchAnalyses: MatchAnalysis.find({ user: userId }).lean(),
+      guidanceReports: GuidanceReport.find({ user: userId }).lean(),
+      learningRoadmaps: LearningRoadmap.find({ user: userId }).lean(),
+      readinessSnapshots: ReadinessSnapshot.find({ user: userId }).lean(),
+      portfolio: Portfolio.findOne({ user: userId }).lean(),
+    };
+    const entries = await Promise.all(Object.entries(queries).map(async ([key, query]) => [key, await query]));
+    return {
+      format: "careercompass-account-export-v1",
+      exportedAt: new Date().toISOString(),
+      account: publicUser(user),
+      ...Object.fromEntries(entries),
+    };
   },
 };

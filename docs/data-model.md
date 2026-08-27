@@ -1,6 +1,6 @@
 # Initial data model
 
-The models below are the planned MongoDB boundaries from the product specification. Milestone 1 establishes only the connection; schemas begin with the milestone that owns their behavior.
+The models below are the implemented MongoDB boundaries from the product specification. Each schema was introduced by the milestone that owns its behavior.
 
 | Model | Key responsibilities |
 | --- | --- |

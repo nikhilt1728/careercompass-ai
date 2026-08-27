@@ -1,15 +1,18 @@
 import { sendSuccess } from "../utils/response.js";
 
-export function createSkillController({ skills }) {
+export function createSkillController({ skills, operations }) {
   return {
     get: async (req, res) => sendSuccess(res, {
       data: await skills.get(req.user.id), message: "Skill evidence loaded.", requestId: req.id,
     }),
-    refresh: async (req, res) => sendSuccess(res, {
-      statusCode: 202,
-      data: await skills.refresh(req.user.id),
-      message: "Skill evidence refreshed from eligible sources.", requestId: req.id,
-    }),
+    refresh: async (req, res) => {
+      const outcome = await operations.run(req.user.id, "skill_refresh", {}, () => skills.refresh(req.user.id));
+      return sendSuccess(res, {
+        statusCode: 202,
+        data: outcome.result ? { ...outcome.result, operation: outcome.operation } : { operation: outcome.operation },
+        message: outcome.result ? "Skill evidence refreshed from eligible sources." : "Skill evidence refresh queued.", requestId: req.id,
+      });
+    },
     addManual: async (req, res) => sendSuccess(res, {
       statusCode: 201,
       data: { evidence: await skills.addManual(req.user.id, req.validatedBody) },

@@ -29,7 +29,7 @@ React client ------> Express REST API ------> Core services ------> MongoDB
 
 The API is the trust boundary. React visibility does not grant access; later private routes must authenticate the request and verify entity ownership at the API layer.
 
-## Milestone 1 implemented slice
+## Foundation request slice
 
 ```text
 Browser
@@ -76,7 +76,17 @@ The client restores a session on startup and retries once through the refresh en
 - Models own persistence schemas, indexes, and constraints; they do not call providers.
 - Provider adapters will normalize external systems behind a common contract.
 - Scoring engines will be deterministic, versioned, and isolated from AI output.
-- Long-running provider, parsing, and AI work will move to BullMQ workers in later milestones.
+- Long-running provider, evidence, guidance, and readiness work uses persisted operations and BullMQ/Redis in production; local development can execute the same services inline.
+
+## Production operation flow
+
+```text
+Browser -> authenticated API request -> persisted OperationJob -> BullMQ/Redis
+   ^                                                         -> worker service
+   +---- owner-only polling <- safe state/outcome reference <- service result
+```
+
+Equivalent queued/running operations are rejected, BullMQ retries with exponential backoff, and a MongoDB worker heartbeat participates in health reporting. The API and worker share service modules so queued and inline behavior use the same ownership and business rules.
 
 ## External provider boundary
 

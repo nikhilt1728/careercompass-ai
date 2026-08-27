@@ -54,6 +54,7 @@ export function LandingPage() {
   }, [checkHealth]);
 
   const databaseState = health?.database?.status ?? "checking";
+  const queueState = health?.queue?.status ?? "checking";
   const checkedAt = health?.timestamp
     ? new Intl.DateTimeFormat(undefined, {
         dateStyle: "medium",
@@ -98,7 +99,7 @@ export function LandingPage() {
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-semibold text-muted">System state</p>
             <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-brand-dark">
-              Milestone 2
+              Production v1
             </span>
           </div>
           <div className="mt-3">
@@ -121,7 +122,7 @@ export function LandingPage() {
       <section aria-labelledby="service-health" className="mt-12">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-bold text-brand">Live vertical slice</p>
+            <p className="text-sm font-bold text-brand">Live application status</p>
             <h2 id="service-health" className="mt-1 text-2xl font-extrabold text-ink">
               Service health
             </h2>
@@ -142,12 +143,18 @@ export function LandingPage() {
           </div>
         ) : null}
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <ServiceCard
             eyebrow="Frontend"
             title="React client"
             detail="Responsive routes with real loading, error, and protected states."
             state="healthy"
+          />
+          <ServiceCard
+            eyebrow="Operations"
+            title={health?.queue ? `${health.queue.driver} queue ${queueState}` : "Queue checking"}
+            detail={health?.queue ? `Worker: ${health.queue.worker}; ${health.queue.waiting ?? 0} waiting.` : "Waiting for queue and worker state."}
+            state={["connected", "inline"].includes(queueState) ? "healthy" : queueState === "checking" ? status : "degraded"}
           />
           <ServiceCard
             eyebrow="Backend"
@@ -166,7 +173,7 @@ export function LandingPage() {
 
       <section className="mt-12 rounded-3xl bg-ink px-6 py-8 text-white sm:px-8">
         <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-300">
-          Product direction
+          Product capabilities
         </p>
         <div className="mt-5 grid gap-6 md:grid-cols-3">
           <div>

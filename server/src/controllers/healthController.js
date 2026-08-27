@@ -1,10 +1,10 @@
 const serviceName = "careercompass-api";
-const serviceVersion = "0.1.0";
+const serviceVersion = "1.0.0";
 
-export function createHealthController({ databaseHealth }) {
-  return function healthController(req, res) {
-    const database = databaseHealth();
-    const healthy = database.status === "connected";
+export function createHealthController({ databaseHealth, operations }) {
+  return async function healthController(req, res) {
+    const [database, queue] = await Promise.all([databaseHealth(), operations.health()]);
+    const healthy = database.status === "connected" && !["degraded", "unavailable"].includes(queue.status);
 
     res.status(200).json({
       success: true,
@@ -15,10 +15,13 @@ export function createHealthController({ databaseHealth }) {
         timestamp: new Date().toISOString(),
         uptimeSeconds: Math.floor(process.uptime()),
         database,
+        queue,
       },
       message: healthy
         ? "API and database are operational."
-        : "API is operational, but the database is not connected.",
+        : database.status !== "connected"
+          ? "API is operational, but the database is not connected."
+          : "API is operational, but the background worker is degraded.",
       error: null,
       details: null,
       requestId: req.id,

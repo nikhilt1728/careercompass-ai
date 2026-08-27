@@ -1,4 +1,5 @@
 import { apiClient } from "./apiClient.js";
+import { waitForOperation } from "./operationApi.js";
 
 export async function getIntegrations() {
   const response = await apiClient.get("/api/v1/integrations");
@@ -11,7 +12,8 @@ export async function startGitHubConnection() {
 }
 
 export async function syncGitHub() {
-  await apiClient.post("/api/v1/integrations/github/sync");
+  const response = await apiClient.post("/api/v1/integrations/github/sync");
+  await waitForOperation(response.data.data.operation);
 }
 
 export async function disconnectGitHub() {
@@ -19,11 +21,13 @@ export async function disconnectGitHub() {
 }
 
 export async function connectCodeforces(handle) {
-  await apiClient.put("/api/v1/integrations/codeforces", { handle });
+  const response = await apiClient.put("/api/v1/integrations/codeforces", { handle });
+  await waitForOperation(response.data.data.operation);
 }
 
 export async function syncCodeforces() {
-  await apiClient.post("/api/v1/integrations/codeforces/sync");
+  const response = await apiClient.post("/api/v1/integrations/codeforces/sync");
+  await waitForOperation(response.data.data.operation);
 }
 
 export async function importLeetCode(payload) {

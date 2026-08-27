@@ -9,7 +9,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["eslint.config.js", "client/vite.config.js", "server/**/*.js"],
+    files: ["eslint.config.js", "client/vite.config.js", "server/**/*.js", "worker/**/*.js", "scripts/**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

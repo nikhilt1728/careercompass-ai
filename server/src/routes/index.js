@@ -10,9 +10,12 @@ import { createMatchRouter } from "./matchRoutes.js";
 import { createGuidanceRouter } from "./guidanceRoutes.js";
 import { createReadinessRouter } from "./readinessRoutes.js";
 import { createPortfolioRouter, createPublicPortfolioRouter } from "./portfolioRoutes.js";
+import { createOperationRouter } from "./operationRoutes.js";
+import { openapiDocument } from "../openapiDocument.js";
 
 export function createApiRouter(dependencies) {
   const router = Router();
+  router.get("/openapi.json", (_req, res) => res.json(openapiDocument));
   router.use("/account", createAccountRouter(dependencies));
   router.use("/auth", createAuthRouter(dependencies));
   router.use("/health", createHealthRouter(dependencies));
@@ -25,5 +28,6 @@ export function createApiRouter(dependencies) {
   router.use("/readiness", createReadinessRouter(dependencies));
   router.use("/portfolio", createPortfolioRouter(dependencies));
   router.use("/public", createPublicPortfolioRouter(dependencies));
+  router.use("/operations", createOperationRouter(dependencies));
   return router;
 }

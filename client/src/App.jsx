@@ -1,24 +1,26 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./auth/ProtectedRoute.jsx";
 import { AppLayout } from "./layouts/AppLayout.jsx";
-import { DashboardPage } from "./pages/DashboardPage.jsx";
-import { LandingPage } from "./pages/LandingPage.jsx";
-import { LoginPage } from "./pages/LoginPage.jsx";
-import { NotFoundPage } from "./pages/NotFoundPage.jsx";
-import { ProfilePage } from "./pages/ProfilePage.jsx";
-import { RegisterPage } from "./pages/RegisterPage.jsx";
-import { IntegrationsPage } from "./pages/IntegrationsPage.jsx";
-import { DocumentsPage } from "./pages/DocumentsPage.jsx";
-import { SkillsPage } from "./pages/SkillsPage.jsx";
-import { JobAnalysisPage } from "./pages/JobAnalysisPage.jsx";
-import { GuidancePage } from "./pages/GuidancePage.jsx";
-import { ReadinessPage } from "./pages/ReadinessPage.jsx";
-import { PortfolioEditorPage } from "./pages/PortfolioEditorPage.jsx";
-import { PublicPortfolioPage } from "./pages/PublicPortfolioPage.jsx";
+
+const DashboardPage = lazy(() => import("./pages/DashboardPage.jsx").then((module) => ({ default: module.DashboardPage })));
+const LandingPage = lazy(() => import("./pages/LandingPage.jsx").then((module) => ({ default: module.LandingPage })));
+const LoginPage = lazy(() => import("./pages/LoginPage.jsx").then((module) => ({ default: module.LoginPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx").then((module) => ({ default: module.NotFoundPage })));
+const ProfilePage = lazy(() => import("./pages/ProfilePage.jsx").then((module) => ({ default: module.ProfilePage })));
+const RegisterPage = lazy(() => import("./pages/RegisterPage.jsx").then((module) => ({ default: module.RegisterPage })));
+const IntegrationsPage = lazy(() => import("./pages/IntegrationsPage.jsx").then((module) => ({ default: module.IntegrationsPage })));
+const DocumentsPage = lazy(() => import("./pages/DocumentsPage.jsx").then((module) => ({ default: module.DocumentsPage })));
+const SkillsPage = lazy(() => import("./pages/SkillsPage.jsx").then((module) => ({ default: module.SkillsPage })));
+const JobAnalysisPage = lazy(() => import("./pages/JobAnalysisPage.jsx").then((module) => ({ default: module.JobAnalysisPage })));
+const GuidancePage = lazy(() => import("./pages/GuidancePage.jsx").then((module) => ({ default: module.GuidancePage })));
+const ReadinessPage = lazy(() => import("./pages/ReadinessPage.jsx").then((module) => ({ default: module.ReadinessPage })));
+const PortfolioEditorPage = lazy(() => import("./pages/PortfolioEditorPage.jsx").then((module) => ({ default: module.PortfolioEditorPage })));
+const PublicPortfolioPage = lazy(() => import("./pages/PublicPortfolioPage.jsx").then((module) => ({ default: module.PublicPortfolioPage })));
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={<main className="grid min-h-[65vh] place-items-center text-sm font-semibold text-muted">Loading CareerCompass…</main>}><Routes>
       <Route path="p/:slug" element={<PublicPortfolioPage />} />
       <Route element={<AppLayout />}>
         <Route index element={<LandingPage />} />
@@ -37,6 +39,6 @@ export default function App() {
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>
-    </Routes>
+    </Routes></Suspense>
   );
 }

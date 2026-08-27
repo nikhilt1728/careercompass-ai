@@ -1,6 +1,6 @@
 # REST API contract
 
-All endpoints are versioned under `/api/v1`. Only the health endpoint is implemented in Milestone 1; the remaining routes reserve the planned product boundaries.
+All endpoints are versioned under `/api/v1` and implemented. The machine-readable OpenAPI 3.1 overview is served at `/api/v1/openapi.json`.
 
 ## Response envelope
 
@@ -27,7 +27,8 @@ All endpoints are versioned under `/api/v1`. Only the health endpoint is impleme
 | `POST` | `/api/v1/auth/logout` | Optional refresh cookie | Revoke the presented session and clear cookies |
 | `GET` | `/api/v1/auth/session` | Access cookie | Return the active public user record |
 | `POST` | `/api/v1/auth/change-password` | Access cookie | Verify current password, revoke older sessions, rotate current session |
-| `DELETE` | `/api/v1/account` | Access cookie | Delete the user and active refresh sessions |
+| `GET` | `/api/v1/account/export` | Access cookie | Export all owned application data without credentials or secrets |
+| `DELETE` | `/api/v1/account` | Access cookie | Delete all owned records, private objects, account, and sessions |
 
 Authentication responses never include raw JWTs or password hashes.
 
@@ -118,6 +119,13 @@ Contact fields require both portfolio visibility and the matching profile visibi
 
 ### Operations
 
+| Method | Route | Behavior |
+| --- | --- | --- |
+| `GET` | `/api/v1/operations` | List up to 30 recent owner-only background operations |
+| `GET` | `/api/v1/operations/:operationId` | Poll an owner-only queued/running/completed/failed operation |
+
+Production provider sync, evidence refresh, guidance, and readiness endpoints return `202` with an operation when queued. The client polls to completion and refreshes the owned resource. Inline development preserves the same operation record and returns the completed result immediately.
+
 ### `GET /api/v1/health`
 
 Returns API availability and the real Mongoose connection state. The endpoint itself returns HTTP 200 when Express can answer; callers must inspect `data.status` and `data.database.status` to distinguish `healthy` from `degraded`.
@@ -130,13 +138,14 @@ Example connected response:
   "data": {
     "status": "healthy",
     "service": "careercompass-api",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "timestamp": "2026-08-25T18:30:00.000Z",
     "uptimeSeconds": 42,
     "database": {
       "status": "connected",
       "readyState": 1
-    }
+    },
+    "queue": { "status": "inline", "driver": "inline", "worker": "not-required" }
   },
   "message": "API and database are operational.",
   "error": null,
@@ -145,23 +154,9 @@ Example connected response:
 }
 ```
 
-## Planned endpoint groups
-
-| Group | Representative endpoints |
-| --- | --- |
-| Auth | Implemented routes described above |
-| Profile | `GET/PATCH /profile`, `GET /data-export` |
-| GitHub and coding | Implemented routes described above |
-| Resumes and certificates | Implemented private document routes described above |
-| Jobs and matches | Implemented deterministic analysis routes described above |
-| Readiness analysis | Implemented immutable readiness routes described above |
-| Guidance | Implemented evidence-backed guidance and roadmap routes described above |
-| Portfolio | Implemented private editor and public projection routes described above |
-| Operations | `GET /jobs/:jobId/status`, `POST /jobs/:jobId/retry`, `GET /health` |
-
 ## Contract rules
 
 - Validate input at every boundary and use appropriate HTTP status codes.
 - Controllers translate HTTP; services implement behavior.
 - Long-running work returns an accepted job identifier and runs asynchronously.
-- Later milestones will add synchronized OpenAPI documentation with the route schemas.
+- OpenAPI documentation is versioned with the application and must be updated when public routes change.

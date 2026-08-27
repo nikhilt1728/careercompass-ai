@@ -6,6 +6,7 @@ import { createApp } from "../app.js";
 import { connectDatabase, disconnectDatabase } from "../config/database.js";
 import { RefreshSession } from "../models/RefreshSession.js";
 import { User } from "../models/User.js";
+import { UserProfile } from "../models/UserProfile.js";
 
 const app = createApp();
 const password = "SecurePass123";
@@ -27,7 +28,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([User.deleteMany({}), RefreshSession.deleteMany({})]);
+  await Promise.all([User.deleteMany({}), RefreshSession.deleteMany({}), UserProfile.deleteMany({})]);
 });
 
 afterAll(async () => {
@@ -178,15 +179,36 @@ describe("authentication lifecycle", () => {
       .send({ email: "student@example.com", password })
       .expect(201);
 
+    const user = await User.findOne({ email: "student@example.com" });
+    await UserProfile.create({ user: user._id, fullName: "Private Student" });
+
+    const exported = await agent.get("/api/v1/account/export").expect(200);
+    expect(exported.body.data.export).toMatchObject({
+      format: "careercompass-account-export-v1",
+      account: { email: "student@example.com" },
+      profile: { fullName: "Private Student" },
+    });
+    expect(JSON.stringify(exported.body)).not.toContain("passwordHash");
+
     await agent.delete("/api/v1/account").expect(200);
 
     expect(await User.countDocuments()).toBe(0);
     expect(await RefreshSession.countDocuments()).toBe(0);
+    expect(await UserProfile.countDocuments()).toBe(0);
     await agent.get("/api/v1/auth/session").expect(401);
   });
 });
 
 describe("authentication validation", () => {
+  it("rejects nested NoSQL operator keys before authentication queries", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: { $ne: null }, password })
+      .expect(400);
+
+    expect(response.body.error).toBe("UNSAFE_REQUEST_KEY");
+  });
+
   it("returns field-safe validation details for weak registration input", async () => {
     const response = await request(app)
       .post("/api/v1/auth/register")

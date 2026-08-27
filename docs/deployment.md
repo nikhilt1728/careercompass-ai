@@ -1,0 +1,24 @@
+# Deployment runbook
+
+## Container deployment
+
+1. Provision MongoDB, Redis, and a private S3-compatible bucket with encryption, backups, and network access limited to the API/worker.
+2. Inject the production variables from `docs/environment.md` through a secret manager. Do not reuse Compose placeholders.
+3. Build the three images from `client/Dockerfile`, `server/Dockerfile`, and `worker/Dockerfile`.
+4. Run one API and at least one worker. Point both at the same MongoDB, Redis queue, encryption key, and object store.
+5. Route HTTPS traffic to the client and `/api` to the API, or set exact cross-origin values. Set secure cookie and trusted-proxy policy.
+6. Register the exact GitHub OAuth callback.
+7. Verify `/api/v1/health` reports database `connected`, queue `connected`, and worker `active`; verify `/api/v1/openapi.json`.
+8. Run a private smoke account through registration, profile, document upload/review, job analysis, readiness, portfolio preview/publish/unpublish, export, and deletion.
+
+`docker compose up --build` provides an evaluation topology at <http://localhost:8080>. Its placeholders and non-secure localhost cookie policy are not public-production configuration.
+
+## Scaling and resilience
+
+The API is stateless apart from HTTP-only cookies and can run multiple replicas. BullMQ prevents queue job ID duplication, while the application also rejects equivalent queued/running operations. Workers retry provider and AI operations up to three times with exponential backoff. MongoDB unique/index constraints make evidence refresh idempotent. Provider failures are classified and previous snapshots remain visible as stale evidence rather than being replaced with invented data.
+
+Back up MongoDB and the object bucket together. Redis jobs can be recreated from application operation records, but Redis persistence is still recommended. Before a restore, stop workers; restore data and objects; then restart API and workers and validate health.
+
+## Rollback
+
+Deploy immutable image tags. A code rollback is safe only while its models understand the current stored scoring/evidence versions. Never rewrite existing immutable analyses or readiness snapshots; introduce new algorithm versions instead.

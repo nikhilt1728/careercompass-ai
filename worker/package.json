@@ -1,0 +1,14 @@
+{
+  "name": "@careercompass/worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/worker.js",
+    "start": "node src/worker.js",
+    "build": "node --check src/worker.js"
+  },
+  "dependencies": {
+    "bullmq": "^6.2.2"
+  }
+}

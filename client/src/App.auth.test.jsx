@@ -21,6 +21,7 @@ vi.mock("./lib/healthApi.js", () => ({
 vi.mock("./lib/authApi.js", () => ({
   changeAccountPassword: vi.fn(),
   deleteAccount: vi.fn(),
+  exportAccountData: vi.fn(),
   loginAccount: vi.fn(),
   logoutAccount: vi.fn(),
   registerAccount: vi.fn(),
@@ -45,10 +46,11 @@ const healthyResponse = {
   data: {
     status: "healthy",
     service: "careercompass-api",
-    version: "0.1.0",
+    version: "1.0.0",
     timestamp: "2026-08-25T18:30:00.000Z",
     uptimeSeconds: 42,
     database: { status: "connected", readyState: 1 },
+    queue: { status: "inline", driver: "inline", waiting: 0, active: 0, worker: "not-required" },
   },
   message: "API and database are operational.",
   error: null,
@@ -93,6 +95,7 @@ describe("CareerCompass application", () => {
     expect(await screen.findByText("All systems operational")).toBeInTheDocument();
     expect(screen.getByText("API connected")).toBeInTheDocument();
     expect(screen.getByText("MongoDB connected")).toBeInTheDocument();
+    expect(screen.getByText("inline queue inline")).toBeInTheDocument();
   });
 
   it("redirects an unauthenticated dashboard request to the session-expired state", async () => {

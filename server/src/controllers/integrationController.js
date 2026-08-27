@@ -16,7 +16,7 @@ function oauthCookieOptions(maxAge) {
   };
 }
 
-export function createIntegrationController({ integrations }) {
+export function createIntegrationController({ integrations, operations }) {
   return {
     overview: async (req, res) => sendSuccess(res, {
       data: await integrations.getOverview(req.user.id),
@@ -48,31 +48,41 @@ export function createIntegrationController({ integrations }) {
       res.redirect(`${env.CLIENT_URL}/integrations?github=connected`);
     },
 
-    githubSync: async (req, res) => sendSuccess(res, {
-      statusCode: 202,
-      data: await integrations.syncGitHub(req.user.id),
-      message: "GitHub sync completed.",
-      requestId: req.id,
-    }),
+    githubSync: async (req, res) => {
+      const outcome = await operations.run(req.user.id, "github_sync", {}, () => integrations.syncGitHub(req.user.id));
+      return sendSuccess(res, {
+        statusCode: 202,
+        data: outcome.result ? { ...outcome.result, operation: outcome.operation } : { operation: outcome.operation },
+        message: outcome.result ? "GitHub sync completed." : "GitHub sync queued.",
+        requestId: req.id,
+      });
+    },
 
     githubDisconnect: async (req, res) => {
       await integrations.disconnectGitHub(req.user.id);
       return sendSuccess(res, { message: "GitHub connection and private snapshots removed.", requestId: req.id });
     },
 
-    codeforcesConnect: async (req, res) => sendSuccess(res, {
-      statusCode: 202,
-      data: await integrations.connectCodeforces(req.user.id, req.validatedBody.handle),
-      message: "Codeforces profile connected and synced.",
-      requestId: req.id,
-    }),
+    codeforcesConnect: async (req, res) => {
+      const payload = { handle: req.validatedBody.handle };
+      const outcome = await operations.run(req.user.id, "codeforces_connect", payload, () => integrations.connectCodeforces(req.user.id, payload.handle));
+      return sendSuccess(res, {
+        statusCode: 202,
+        data: outcome.result ? { ...outcome.result, operation: outcome.operation } : { operation: outcome.operation },
+        message: outcome.result ? "Codeforces profile connected and synced." : "Codeforces connection queued.",
+        requestId: req.id,
+      });
+    },
 
-    codeforcesSync: async (req, res) => sendSuccess(res, {
-      statusCode: 202,
-      data: await integrations.syncCodeforces(req.user.id),
-      message: "Codeforces sync completed.",
-      requestId: req.id,
-    }),
+    codeforcesSync: async (req, res) => {
+      const outcome = await operations.run(req.user.id, "codeforces_sync", {}, () => integrations.syncCodeforces(req.user.id));
+      return sendSuccess(res, {
+        statusCode: 202,
+        data: outcome.result ? { ...outcome.result, operation: outcome.operation } : { operation: outcome.operation },
+        message: outcome.result ? "Codeforces sync completed." : "Codeforces sync queued.",
+        requestId: req.id,
+      });
+    },
 
     leetcodeImport: async (req, res) => sendSuccess(res, {
       statusCode: 202,

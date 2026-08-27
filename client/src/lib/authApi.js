@@ -52,3 +52,8 @@ export async function changeAccountPassword(passwords) {
 export async function deleteAccount() {
   await apiClient.delete("/api/v1/account");
 }
+
+export async function exportAccountData() {
+  const response = await apiClient.get("/api/v1/account/export");
+  return response.data.data.export;
+}

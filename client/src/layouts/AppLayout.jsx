@@ -10,11 +10,18 @@ function navigationClass({ isActive }) {
   }`;
 }
 
+const privateLinks = [["Dashboard", "/dashboard"], ["Profile", "/profile"], ["Integrations", "/integrations"], ["Documents", "/documents"], ["Skills", "/skills"], ["Jobs", "/jobs"], ["Roadmap", "/guidance"], ["Readiness", "/readiness"], ["Portfolio", "/portfolio"]];
+
+function PrivateNavigation() {
+  return privateLinks.map(([label, target]) => <NavLink key={target} className={navigationClass} to={target}>{label}</NavLink>);
+}
+
 export function AppLayout() {
   const { startupError, user } = useAuth();
 
   return (
     <div className="min-h-screen bg-canvas">
+      <a href="#main-content" className="sr-only z-50 rounded-lg bg-white px-4 py-3 font-bold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to main content</a>
       <header className="border-b border-slate-200/90 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-8">
           <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="CareerCompass AI home">
@@ -27,19 +34,9 @@ export function AppLayout() {
             </div>
           </Link>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             {user ? (
-              <>
-                <NavLink className={navigationClass} to="/dashboard">Dashboard</NavLink>
-                <NavLink className={navigationClass} to="/profile">Profile</NavLink>
-                <NavLink className={navigationClass} to="/integrations">Integrations</NavLink>
-                <NavLink className={navigationClass} to="/documents">Documents</NavLink>
-                <NavLink className={navigationClass} to="/skills">Skills</NavLink>
-                <NavLink className={navigationClass} to="/jobs">Jobs</NavLink>
-                <NavLink className={navigationClass} to="/guidance">Roadmap</NavLink>
-                <NavLink className={navigationClass} to="/readiness">Readiness</NavLink>
-                <NavLink className={navigationClass} to="/portfolio">Portfolio</NavLink>
-              </>
+              <PrivateNavigation />
             ) : (
               <>
                 <NavLink className={navigationClass} to="/login">
@@ -54,6 +51,12 @@ export function AppLayout() {
               </>
             )}
           </nav>
+          <details className="relative lg:hidden">
+            <summary className="cursor-pointer list-none rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-ink">Menu</summary>
+            <nav aria-label="Mobile navigation" className="absolute right-0 z-40 mt-2 grid min-w-56 gap-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl">
+              {user ? <PrivateNavigation /> : <><NavLink className={navigationClass} to="/login">Sign in</NavLink><NavLink className={navigationClass} to="/register">Create account</NavLink></>}
+            </nav>
+          </details>
         </div>
       </header>
 
@@ -63,7 +66,7 @@ export function AppLayout() {
         </div>
       ) : null}
 
-      <Outlet />
+      <div id="main-content" tabIndex="-1"><Outlet /></div>
     </div>
   );
 }

@@ -19,7 +19,7 @@ describe("GET /api/v1/health", () => {
       data: {
         status: "healthy",
         service: "careercompass-api",
-        version: "0.1.0",
+        version: "1.0.0",
         database: {
           status: "connected",
           readyState: 1,

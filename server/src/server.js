@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { connectDatabase, disconnectDatabase } from "./config/database.js";
 import { env } from "./config/env.js";
+import { operationService } from "./services/operationService.js";
 
 const app = createApp();
 const server = createServer(app);
@@ -27,6 +28,7 @@ async function shutdown(signal) {
   server.close(async () => {
     try {
       await disconnectDatabase();
+      await operationService.close();
       process.exit(0);
     } catch (error) {
       console.error("Graceful shutdown failed.", error);

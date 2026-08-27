@@ -7,6 +7,7 @@ import {
   leetcodeImportSchema,
   repositoryVisibilitySchema,
 } from "../validators/integrationSchemas.js";
+import { providerRateLimit } from "../middleware/rateLimits.js";
 
 export function createIntegrationRouter(dependencies) {
   const router = Router();
@@ -15,10 +16,10 @@ export function createIntegrationRouter(dependencies) {
   router.get("/", controller.overview);
   router.get("/github/start", controller.githubStart);
   router.get("/github/callback", controller.githubCallback);
-  router.post("/github/sync", controller.githubSync);
+  router.post("/github/sync", providerRateLimit, controller.githubSync);
   router.delete("/github", controller.githubDisconnect);
-  router.put("/codeforces", validateBody(codeforcesConnectionSchema), controller.codeforcesConnect);
-  router.post("/codeforces/sync", controller.codeforcesSync);
+  router.put("/codeforces", providerRateLimit, validateBody(codeforcesConnectionSchema), controller.codeforcesConnect);
+  router.post("/codeforces/sync", providerRateLimit, controller.codeforcesSync);
   router.post("/leetcode/manual-import", validateBody(leetcodeImportSchema), controller.leetcodeImport);
   router.patch(
     "/github/repositories/:repositoryId/visibility",

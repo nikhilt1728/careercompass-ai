@@ -12,6 +12,7 @@ import { getIntegrations } from "../lib/integrationApi.js";
 import { listJobs } from "../lib/matchApi.js";
 import { getProfile } from "../lib/profileApi.js";
 import { getReadiness } from "../lib/readinessApi.js";
+import { exportAccountData } from "../lib/authApi.js";
 
 export function DashboardPage() {
   const { changePassword, deleteAccount, logout, user } = useAuth();
@@ -20,6 +21,8 @@ export function DashboardPage() {
   const [showDeletion, setShowDeletion] = useState(false);
   const [deletionConfirmed, setDeletionConfirmed] = useState(false);
   const [accountError, setAccountError] = useState(null);
+  const [exportState, setExportState] = useState("idle");
+  const [exportError, setExportError] = useState("");
   const [workspace, setWorkspace] = useState(null);
   const {
     register,
@@ -68,6 +71,24 @@ export function DashboardPage() {
       navigate("/", { replace: true });
     } catch (error) {
       setAccountError(error?.response?.data?.message ?? "Unable to delete the account.");
+    }
+  }
+
+  async function downloadExport() {
+    setExportError("");
+    setExportState("loading");
+    try {
+      const accountExport = await exportAccountData();
+      const url = URL.createObjectURL(new Blob([JSON.stringify(accountExport, null, 2)], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `careercompass-export-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      setExportState("complete");
+    } catch (error) {
+      setExportError(error?.response?.data?.message ?? "Unable to create the private data export.");
+      setExportState("idle");
     }
   }
 
@@ -135,10 +156,19 @@ export function DashboardPage() {
           </form>
         </article>
 
+        <div className="space-y-6">
+        <article className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Account portability</p>
+          <h2 className="mt-3 text-2xl font-extrabold text-ink">Download your data</h2>
+          <p className="mt-3 text-sm leading-6 text-muted">Create a JSON copy of your profile, evidence, analyses, roadmaps, readiness history, and portfolio settings. Passwords, sessions, provider tokens, and storage keys are excluded.</p>
+          <button type="button" disabled={exportState === "loading"} onClick={downloadExport} className="mt-6 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-ink disabled:opacity-50">{exportState === "loading" ? "Preparing export..." : "Download private data"}</button>
+          {exportState === "complete" ? <p role="status" className="mt-3 text-sm font-medium text-success">Private export downloaded.</p> : null}
+          {exportError ? <p role="alert" className="mt-3 text-sm font-medium text-red-700">{exportError}</p> : null}
+        </article>
         <article className="rounded-3xl border border-red-200 bg-red-50 p-6 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-red-700">Danger zone</p>
           <h2 className="mt-3 text-2xl font-extrabold text-ink">Delete account</h2>
-          <p className="mt-3 text-sm leading-6 text-red-900">This permanently removes the account and its active sessions. Later milestones will extend deletion to owned product data.</p>
+          <p className="mt-3 text-sm leading-6 text-red-900">This permanently removes the account, private files, provider connections, evidence, analyses, roadmaps, readiness history, portfolio, operations, and active sessions.</p>
 
           {!showDeletion ? (
             <button type="button" onClick={() => setShowDeletion(true)} className="mt-6 rounded-xl border border-red-300 bg-white px-4 py-2.5 text-sm font-bold text-red-700 hover:bg-red-100">Review deletion</button>
@@ -156,6 +186,7 @@ export function DashboardPage() {
             </div>
           )}
         </article>
+        </div>
       </section>
     </main>
   );

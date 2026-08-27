@@ -7,6 +7,7 @@ export function createAccountRouter(dependencies) {
   const controller = createAuthController(dependencies);
   const authenticate = createAuthenticate(dependencies);
 
+  router.get("/export", authenticate, controller.exportAccount);
   router.delete("/", authenticate, controller.deleteAccount);
 
   return router;

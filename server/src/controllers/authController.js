@@ -75,9 +75,15 @@ export function createAuthController({ auth }) {
       clearAuthenticationCookies(res);
       return sendSuccess(res, {
         data: null,
-        message: "Your account and active sessions have been deleted.",
+        message: "Your account, private files, owned data, and active sessions have been deleted.",
         requestId: req.id,
       });
     },
+
+    exportAccount: async (req, res) => sendSuccess(res, {
+      data: { export: await auth.exportAccount(req.user.id) },
+      message: "Your private account export is ready.",
+      requestId: req.id,
+    }),
   };
 }

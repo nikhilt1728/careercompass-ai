@@ -1,4 +1,5 @@
 import { apiClient } from "./apiClient.js";
+import { waitForOperation } from "./operationApi.js";
 
 export async function getGuidanceOverview() {
   const response = await apiClient.get("/api/v1/guidance");
@@ -7,7 +8,8 @@ export async function getGuidanceOverview() {
 
 export async function generateGuidance(analysisId) {
   const response = await apiClient.post(`/api/v1/guidance/analyses/${analysisId}/generate`);
-  return response.data.data;
+  await waitForOperation(response.data.data.operation);
+  return response.data.data.report ? response.data.data : getGuidanceOverview();
 }
 
 export async function updateRoadmapTask(roadmapId, taskId, status) {

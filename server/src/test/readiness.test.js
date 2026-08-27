@@ -6,17 +6,18 @@ import { connectDatabase, disconnectDatabase } from "../config/database.js";
 import { ReadinessSnapshot } from "../models/ReadinessSnapshot.js";
 import { RefreshSession } from "../models/RefreshSession.js";
 import { User } from "../models/User.js";
+import { OperationJob } from "../models/OperationJob.js";
 
 const app = createApp();
 
 beforeAll(async () => {
   await connectDatabase();
   if (mongoose.connection.name !== "careercompass_test") throw new Error("Readiness tests refuse a non-test database.");
-  await Promise.all([User.syncIndexes(), RefreshSession.syncIndexes(), ReadinessSnapshot.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), RefreshSession.syncIndexes(), ReadinessSnapshot.syncIndexes(), OperationJob.syncIndexes()]);
 });
 
 beforeEach(async () => {
-  await Promise.all([User.deleteMany({}), RefreshSession.deleteMany({}), ReadinessSnapshot.deleteMany({})]);
+  await Promise.all([User.deleteMany({}), RefreshSession.deleteMany({}), ReadinessSnapshot.deleteMany({}), OperationJob.deleteMany({})]);
 });
 
 afterAll(async () => {
@@ -41,6 +42,10 @@ describe("readiness API", () => {
       overallConfidence: 0,
       missingDataFlags: expect.arrayContaining(["dsaAndCodingPerformance", "projectQualityAndDepth"]),
     });
+    expect(first.body.data.operation).toMatchObject({ type: "readiness_calculate", state: "complete" });
+    await agent.get(`/api/v1/operations/${first.body.data.operation._id}`).expect(200);
+    const other = await registeredAgent("other-readiness@example.com");
+    await other.get(`/api/v1/operations/${first.body.data.operation._id}`).expect(404);
     expect(second.body.data.snapshot._id).not.toBe(first.body.data.snapshot._id);
     const history = await agent.get("/api/v1/readiness").expect(200);
     expect(history.body.data.history).toHaveLength(2);

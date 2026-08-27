@@ -1,4 +1,5 @@
 import { apiClient } from "./apiClient.js";
+import { waitForOperation } from "./operationApi.js";
 
 export async function getSkills() {
   const response = await apiClient.get("/api/v1/skills");
@@ -7,7 +8,8 @@ export async function getSkills() {
 
 export async function refreshSkills() {
   const response = await apiClient.post("/api/v1/skills/refresh");
-  return response.data.data;
+  await waitForOperation(response.data.data.operation);
+  return response.data.data.evidence ? response.data.data : getSkills();
 }
 
 export async function addSkillEvidence(payload) {
