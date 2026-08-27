@@ -9,6 +9,8 @@ Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client
 | `NODE_ENV` | Runtime policy | `development`; production must use `production` |
 | `PORT` | API port | `4000` |
 | `CLIENT_URL` | Exact allowed browser origin | `http://localhost:5173`; set deployed HTTPS client origin |
+| `SERVE_CLIENT` | Serve the built React client from the API origin | `false`; the zero-cost Render demo sets `true` |
+| `CLIENT_DIST_PATH` | Built client directory used when serving the client | `client/dist` |
 | `MONGODB_URI` | MongoDB database | Local URI is supplied; use managed/private production URI |
 | `JWT_ACCESS_SECRET` | Access-token signing | Replace with an independent random value of at least 32 characters |
 | `JWT_REFRESH_SECRET` | Refresh-token signing | Replace with a different independent random value of at least 32 characters |
@@ -32,7 +34,7 @@ Local development defaults to `QUEUE_DRIVER=inline`. Production validation requi
 
 ## Optional AI
 
-Without `OPENAI_API_KEY`, deterministic extraction/guidance remains available. To enable structured enhancement, set `OPENAI_API_KEY`; `OPENAI_MODEL`, `OPENAI_REASONING_EFFORT`, `OPENAI_TIMEOUT_MS`, and `OPENAI_MAX_OUTPUT_TOKENS` have documented defaults in the example file. `ERROR_MONITORING_DSN` is reserved for a deployment monitoring adapter and may remain blank.
+Without `GEMINI_API_KEY`, deterministic extraction/guidance remains available. To enable structured enhancement, create a server-side key in Google AI Studio and set `GEMINI_API_KEY`. `GEMINI_MODEL`, `GEMINI_TIMEOUT_MS`, and `GEMINI_MAX_OUTPUT_TOKENS` have documented defaults in the example file. Never expose this key in a client variable or browser bundle. `ERROR_MONITORING_DSN` is reserved for a deployment monitoring adapter and may remain blank.
 
 ## Client build
 

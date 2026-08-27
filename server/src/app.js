@@ -2,6 +2,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import express from "express";
 import helmet from "helmet";
+import path from "node:path";
 import { env } from "./config/env.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { notFound } from "./middleware/notFound.js";
@@ -54,6 +55,21 @@ export function createApp(overrides = {}) {
   app.use(requireRequestedWith);
 
   app.use("/api/v1", createApiRouter(dependencies));
+
+  if (env.SERVE_CLIENT) {
+    const clientDistPath = path.resolve(env.CLIENT_DIST_PATH);
+    const clientIndexPath = path.join(clientDistPath, "index.html");
+    app.use(express.static(clientDistPath, { index: false }));
+    app.use((req, res, next) => {
+      if (req.method !== "GET" || req.path.startsWith("/api/")) {
+        next();
+        return;
+      }
+      res.sendFile(clientIndexPath, (error) => {
+        if (error) next(error);
+      });
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

@@ -20,6 +20,7 @@ const jobDescriptionSchema = new mongoose.Schema(
     parserVersion: { type: String, default: "jd-parser-v1" },
     extraction: {
       mode: { type: String, enum: ["deterministic", "ai_draft"], default: "deterministic" },
+      provider: { type: String, default: "" },
       model: { type: String, default: "" },
       warnings: { type: [String], default: [] },
     },

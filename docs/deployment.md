@@ -13,6 +13,12 @@
 
 `docker compose up --build` provides an evaluation topology at <http://localhost:8080>. Its placeholders and non-secure localhost cookie policy are not public-production configuration.
 
+## Zero-cost Render demo
+
+`render.yaml` defines a free Render Key Value instance and one free web service. The web service serves the built React client and runs the Express API plus BullMQ worker together so the browser and authentication cookies stay on one HTTPS origin. Secrets are prompted for during initial Blueprint creation; generated JWT and encryption secrets never enter source control. MongoDB Atlas and a private S3-compatible bucket remain external.
+
+This topology is for a public portfolio demo, not reliable production. Render free web services sleep after 15 idle minutes, can take about one minute to wake, have an ephemeral filesystem, and do not support a separate free background worker. The co-located worker pauses while the web service sleeps. Free Render Key Value is in-memory only, so pending queue data can be lost during a restart. MongoDB operation records remain the application source of truth, but a lost queued job might need to be retried by its owner.
+
 ## Scaling and resilience
 
 The API is stateless apart from HTTP-only cookies and can run multiple replicas. BullMQ prevents queue job ID duplication, while the application also rejects equivalent queued/running operations. Workers retry provider and AI operations up to three times with exponential backoff. MongoDB unique/index constraints make evidence refresh idempotent. Provider failures are classified and previous snapshots remain visible as stale evidence rather than being replaced with invented data.

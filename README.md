@@ -10,14 +10,14 @@ CareerCompass AI is a complete private-by-default career-readiness application. 
 - Byte-validated PDF/DOCX resumes and PDF/image certificates in private local or S3-compatible storage
 - Versioned skill taxonomy, aliases, source confidence, evidence review/correction, and rejection
 - Immutable `job-match-v1` scores with six weighted categories, evidence links, confidence, and missing-data flags
-- Optional strict OpenAI structured extraction/guidance with deterministic fallbacks; AI never sets a score or access decision
+- Optional strict Gemini structured extraction/guidance with deterministic fallbacks; AI never sets a score or access decision
 - Immutable `readiness-v1` scores, category/history charts, and prioritized next action
 - Owner-curated public portfolio with double opt-in contact and resume controls
 - Redis/BullMQ production worker, retrying operations, owner-only polling, health/heartbeat checks, structured request logs, OpenAPI JSON, Docker, CI, security checks, and route-level client code splitting
 
 ## Stack
 
-React 19, Vite, Tailwind CSS, Node.js 22, Express 5, MongoDB/Mongoose, Redis/BullMQ, private filesystem or S3-compatible object storage, and the optional OpenAI Responses API.
+React 19, Vite, Tailwind CSS, Node.js 22, Express 5, MongoDB/Mongoose, Redis/BullMQ, private filesystem or S3-compatible object storage, and the optional Google Gemini API.
 
 ## Local development
 

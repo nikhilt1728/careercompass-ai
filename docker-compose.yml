@@ -26,6 +26,7 @@ services:
       context: .
       dockerfile: server/Dockerfile
     restart: unless-stopped
+    env_file: ["server/.env"]
     ports: ["4000:4000"]
     environment: &careercompass-environment
       NODE_ENV: development
@@ -57,6 +58,7 @@ services:
       context: .
       dockerfile: worker/Dockerfile
     restart: unless-stopped
+    env_file: ["server/.env"]
     environment: *careercompass-environment
     volumes: ["careercompass-private-uploads:/app/.data/private-uploads"]
     depends_on:

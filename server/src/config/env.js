@@ -18,6 +18,8 @@ const envSchema = z
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     PORT: z.coerce.number().int().positive().max(65_535).default(4000),
     CLIENT_URL: z.string().url().default("http://localhost:5173"),
+    SERVE_CLIENT: booleanFromEnvironment.default(false),
+    CLIENT_DIST_PATH: z.string().min(1).default("client/dist"),
     MONGODB_URI: z
       .string()
       .min(1)
@@ -53,11 +55,10 @@ const envSchema = z
     S3_ACCESS_KEY_ID: z.string().trim().optional().transform((value) => value || undefined),
     S3_SECRET_ACCESS_KEY: z.string().trim().optional().transform((value) => value || undefined),
     S3_FORCE_PATH_STYLE: booleanFromEnvironment.default(false),
-    OPENAI_API_KEY: z.string().trim().optional().transform((value) => value || undefined),
-    OPENAI_MODEL: z.string().trim().min(1).default("gpt-5.6-terra"),
-    OPENAI_REASONING_EFFORT: z.enum(["none", "low", "medium", "high"]).default("low"),
-    OPENAI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
-    OPENAI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(500).max(16_000).default(4_000),
+    GEMINI_API_KEY: z.string().trim().optional().transform((value) => value || undefined),
+    GEMINI_MODEL: z.string().trim().min(1).default("gemini-3.7-flash"),
+    GEMINI_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(30_000),
+    GEMINI_MAX_OUTPUT_TOKENS: z.coerce.number().int().min(500).max(16_000).default(4_000),
     QUEUE_DRIVER: z.enum(["inline", "redis"]).default("inline"),
     REDIS_URL: z.string().url().default("redis://127.0.0.1:6379"),
     JOB_QUEUE_NAME: z.string().trim().min(1).max(100).default("careercompass-operations"),

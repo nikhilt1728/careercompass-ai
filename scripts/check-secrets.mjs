@@ -4,7 +4,7 @@ import path from "node:path";
 const root = process.cwd();
 const ignored = new Set([".git", "node_modules", "dist", ".data", "coverage"]);
 const allowedExtensions = new Set([".js", ".jsx", ".json", ".md", ".yml", ".yaml", ".example", ""]);
-const detectors = [/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/, /\bgh[opusr]_[A-Za-z0-9]{30,}\b/, /AKIA[0-9A-Z]{16}/];
+const detectors = [/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/, /\bAIza[0-9A-Za-z_-]{35}\b/, /\bgh[opusr]_[A-Za-z0-9]{30,}\b/, /AKIA[0-9A-Z]{16}/];
 
 async function walk(directory) {
   const files = [];

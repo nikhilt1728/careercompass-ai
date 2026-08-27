@@ -1,11 +1,12 @@
 # AI integration and safety boundary
 
-CareerCompass uses the OpenAI Responses API only as an optional enhancement. The configured default is `gpt-5.6-terra`; one environment variable changes it in one place. The JavaScript SDK's `responses.parse()` method receives a strict Zod-backed Structured Output format. Requests set `store: false`, use a one-way hashed safety identifier, do not enable tools, and limit output tokens and time.
+CareerCompass uses Google's Gemini API only as an optional enhancement. The configured default is `gemini-3.7-flash`; `GEMINI_MODEL` changes it in one place. The server-side `@google/genai` SDK sends strict JSON-schema response requirements through the Interactions API, then validates the returned JSON again with Zod. Requests set `store: false`, do not enable tools, and limit output tokens and time.
 
 Official references:
 
-- https://developers.openai.com/api/reference/cli/resources/responses/methods/create
-- https://developers.openai.com/api/docs/models/gpt-5.6-terra
+- https://ai.google.dev/api/generate-content
+- https://ai.google.dev/gemini-api/docs/structured-output
+- https://ai.google.dev/gemini-api/docs/api-key
 
 ## Authority boundary
 
@@ -17,4 +18,4 @@ Guidance requests contain the immutable numeric score, category summaries, canon
 
 ## Output validation and graceful failure
 
-Responses must satisfy strict schemas. The server additionally rejects unknown evidence IDs, demonstrated skills outside the analysis snapshot, and fabricated numeric performance examples. A missing key is `unavailable`; refusals, timeouts, rate limits, authentication errors, incomplete output, and failed grounding validation are safely classified. Deterministic recommendations and a five-phase roadmap remain usable with `complete` or `partial` status. No provider error exposes prompts, raw responses, personal text, or secrets.
+Responses must satisfy strict schemas. Gemini receives the supported structural subset of the schema, and the server applies the complete Zod constraints afterward. The server additionally rejects unknown evidence IDs, demonstrated skills outside the analysis snapshot, and fabricated numeric performance examples. A missing key is `unavailable`; refusals, timeouts, rate limits, authentication errors, incomplete output, and failed grounding validation are safely classified. Deterministic recommendations and a five-phase roadmap remain usable with `complete` or `partial` status. No provider error exposes prompts, raw responses, personal text, or secrets.

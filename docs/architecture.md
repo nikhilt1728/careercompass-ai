@@ -24,7 +24,7 @@ React client ------> Express REST API ------> Core services ------> MongoDB
                            +--> Provider adapters (GitHub, Codeforces, LeetCode/manual)
                            +--> BullMQ worker ----> Redis
                            +--> Document parsing -> Private object storage
-                           +--> OpenAI (Milestone 8 only)
+                           +--> Gemini (Milestone 8 only)
 ```
 
 The API is the trust boundary. React visibility does not grant access; later private routes must authenticate the request and verify entity ownership at the API layer.
@@ -106,7 +106,7 @@ Job text is stored as untrusted data and parsed into `jd-parser-v1` requirements
 
 ## Optional AI and roadmap pipeline
 
-`guidanceService` derives ordered gaps and safe fallback recommendations directly from an immutable analysis, then optionally sends a minimized context to the isolated OpenAI Responses adapter. Strict schema output receives a second grounding validation before it can replace wording. The unchanged score version remains linked to the report. A deterministic five-phase roadmap turns priorities into tasks and preserves owner progress across regeneration. See `docs/ai-safety.md`.
+`guidanceService` derives ordered gaps and safe fallback recommendations directly from an immutable analysis, then optionally sends a minimized context to the isolated Gemini adapter. Strict JSON-schema output receives Zod validation and a second grounding validation before it can replace wording. The unchanged score version remains linked to the report. A deterministic five-phase roadmap turns priorities into tasks and preserves owner progress across regeneration. See `docs/ai-safety.md`.
 
 ## Readiness and publication boundaries
 

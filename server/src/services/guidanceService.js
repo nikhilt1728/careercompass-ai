@@ -3,7 +3,7 @@ import { JobDescription } from "../models/JobDescription.js";
 import { LearningRoadmap } from "../models/LearningRoadmap.js";
 import { MatchAnalysis } from "../models/MatchAnalysis.js";
 import { UserProfile } from "../models/UserProfile.js";
-import { openaiAdapter } from "../integrations/openaiAdapter.js";
+import { geminiAdapter } from "../integrations/geminiAdapter.js";
 import { ApiError } from "../utils/ApiError.js";
 import { canonicalizeSkillNames } from "./jobParser.js";
 
@@ -171,7 +171,7 @@ function aiContext(analysis, report) {
   };
 }
 
-export function createGuidanceService(ai = openaiAdapter) {
+export function createGuidanceService(ai = geminiAdapter) {
   return {
     async generate(userId, analysisId) {
       const analysis = await ownedAnalysis(userId, analysisId);
@@ -185,18 +185,18 @@ export function createGuidanceService(ai = openaiAdapter) {
         projectRecommendations: deterministicProjectRecommendations(job?.title ?? "target role", items, analysis),
       };
       let output = base;
-      let aiState = { status: "unavailable", model: ai.model ?? "", safeErrorCode: "AI_NOT_CONFIGURED" };
+      let aiState = { provider: ai.provider ?? "", status: "unavailable", model: ai.model ?? "", safeErrorCode: "AI_NOT_CONFIGURED" };
       let mode = "deterministic";
       let status = "complete";
       if (ai.isConfigured()) {
         try {
-          const enhanced = await ai.generateGuidance(userId, aiContext(analysis, base));
+          const enhanced = await ai.generateGuidance(aiContext(analysis, base));
           if (!validateAiGuidance(enhanced, analysis)) throw new Error("ungrounded output");
           output = { ...base, ...enhanced };
-          aiState = { status: "complete", model: ai.model, safeErrorCode: "" };
+          aiState = { provider: ai.provider ?? "", status: "complete", model: ai.model, safeErrorCode: "" };
           mode = "ai_augmented";
         } catch (error) {
-          aiState = { status: "failed", model: ai.model ?? "", safeErrorCode: error.code ?? "AI_INVALID_OUTPUT" };
+          aiState = { provider: ai.provider ?? "", status: "failed", model: ai.model ?? "", safeErrorCode: error.code ?? "AI_INVALID_OUTPUT" };
           status = "partial";
         }
       }
@@ -244,7 +244,7 @@ export function createGuidanceService(ai = openaiAdapter) {
         GuidanceReport.find({ user: userId }).sort({ updatedAt: -1 }),
         LearningRoadmap.find({ user: userId }).sort({ updatedAt: -1 }),
       ]);
-      return { aiConfigured: ai.isConfigured(), aiModel: ai.model ?? "", analyses, reports, roadmaps };
+      return { aiConfigured: ai.isConfigured(), aiProvider: ai.provider ?? "", aiModel: ai.model ?? "", analyses, reports, roadmaps };
     },
 
     async updateTask(userId, roadmapId, taskId, status) {
@@ -264,7 +264,7 @@ export function createGuidanceService(ai = openaiAdapter) {
       if (!ai.isConfigured()) throw new ApiError(503, "AI_NOT_CONFIGURED", "AI extraction is not configured. The deterministic draft remains available.");
       let extracted;
       try {
-        extracted = await ai.extractJob(userId, job.sourceText);
+        extracted = await ai.extractJob(job.sourceText);
       } catch (error) {
         throw new ApiError(502, error.code ?? "AI_UNAVAILABLE", error.message);
       }
@@ -277,6 +277,7 @@ export function createGuidanceService(ai = openaiAdapter) {
       job.parserVersion = "jd-ai-draft-v1";
       job.extraction = {
         mode: "ai_draft",
+        provider: ai.provider ?? "",
         model: ai.model,
         warnings: dropped.length ? [`Unrecognized skills omitted: ${dropped.join(", ")}`] : [],
       };

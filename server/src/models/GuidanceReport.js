@@ -10,6 +10,7 @@ const guidanceReportSchema = new mongoose.Schema(
     mode: { type: String, enum: ["deterministic", "ai_augmented"], required: true },
     status: { type: String, enum: ["complete", "partial"], required: true },
     ai: {
+      provider: { type: String, default: "" },
       status: { type: String, enum: ["complete", "unavailable", "failed"], required: true },
       model: { type: String, default: "" },
       safeErrorCode: { type: String, default: "" },
