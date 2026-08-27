@@ -15,6 +15,36 @@ function accountFor(data, provider) {
   return data.accounts.find((account) => account.provider === provider);
 }
 
+function codingProfileFor(data, provider) {
+  return data.codingProfiles.find((profile) => profile.provider === provider);
+}
+
+function topTopics(profile) {
+  return Object.entries(profile?.topicCounts ?? {})
+    .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
+    .slice(0, 8);
+}
+
+function CodingSummary({ profile }) {
+  if (!profile) return null;
+  const topics = topTopics(profile);
+  return (
+    <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <div className="grid grid-cols-2 gap-3 text-sm">
+        <div><span className="block text-xs font-bold uppercase tracking-wider text-muted">Rating</span><strong>{profile.rating ?? "Not supplied"}</strong></div>
+        <div><span className="block text-xs font-bold uppercase tracking-wider text-muted">Contests</span><strong>{profile.contests}</strong></div>
+        <div><span className="block text-xs font-bold uppercase tracking-wider text-muted">Solved</span><strong>{profile.solvedTotal}</strong></div>
+        <div><span className="block text-xs font-bold uppercase tracking-wider text-muted">Rank</span><strong>{profile.rank || "Not supplied"}</strong></div>
+      </div>
+      {topics.length ? <div className="mt-4"><span className="block text-xs font-bold uppercase tracking-wider text-muted">Top topics</span><div className="mt-2 flex flex-wrap gap-2">{topics.map(([topic, count]) => <span key={topic} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink">{topic} · {count}</span>)}</div></div> : <p className="mt-4 text-xs text-muted">No topic tags were available in the latest snapshot.</p>}
+    </div>
+  );
+}
+
+function optionalNumber(value) {
+  return value === "" ? undefined : Number(value);
+}
+
 function ProviderCard({ title, badge, children }) {
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
@@ -36,6 +66,10 @@ export function IntegrationsPage() {
   const [leetcodeHandle, setLeetcodeHandle] = useState("");
   const [leetcodeContent, setLeetcodeContent] = useState('{"solved": []}');
   const [leetcodeFormat, setLeetcodeFormat] = useState("json");
+  const [leetcodeRating, setLeetcodeRating] = useState("");
+  const [leetcodeContests, setLeetcodeContests] = useState("");
+  const [leetcodeRanking, setLeetcodeRanking] = useState("");
+  const [leetcodeTotalSolved, setLeetcodeTotalSolved] = useState("");
 
   const load = useCallback(async () => {
     setState("loading");
@@ -71,6 +105,8 @@ export function IntegrationsPage() {
   const github = accountFor(data, "github");
   const codeforces = accountFor(data, "codeforces");
   const leetcode = accountFor(data, "leetcode");
+  const codeforcesProfile = codingProfileFor(data, "codeforces");
+  const leetcodeProfile = codingProfileFor(data, "leetcode");
 
   return (
     <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
@@ -92,14 +128,23 @@ export function IntegrationsPage() {
           <label htmlFor="codeforces-handle" className="text-sm font-bold text-ink">Public handle</label>
           <input id="codeforces-handle" value={codeforcesHandle} onChange={(event) => setCodeforcesHandle(event.target.value)} placeholder={codeforces?.handle ?? "tourist"} className="mt-2 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-brand" />
           <div className="mt-4 flex gap-3"><button type="button" disabled={!codeforcesHandle.trim()} className="rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white disabled:opacity-40" onClick={() => action(() => connectCodeforces(codeforcesHandle.trim()), "Codeforces connected and synced.")}>{codeforces ? "Change handle" : "Connect"}</button>{codeforces ? <button type="button" className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold" onClick={() => action(syncCodeforces, "Codeforces synced.")}>Sync</button> : null}</div>
+          <CodingSummary profile={codeforcesProfile} />
         </ProviderCard>
 
         <ProviderCard title="LeetCode" badge={leetcode?.syncStatus ?? "manual only"}>
           <p className="text-sm text-muted">No password or session cookie is requested. Imports are marked owner-supplied, not provider-verified.</p>
           <input aria-label="LeetCode handle" value={leetcodeHandle} onChange={(event) => setLeetcodeHandle(event.target.value)} placeholder="LeetCode handle" className="mt-4 w-full rounded-xl border border-slate-300 px-4 py-3" />
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <input aria-label="LeetCode rating" type="number" min="0" value={leetcodeRating} onChange={(event) => setLeetcodeRating(event.target.value)} placeholder="Contest rating" className="rounded-xl border border-slate-300 px-4 py-3" />
+            <input aria-label="LeetCode contests" type="number" min="0" value={leetcodeContests} onChange={(event) => setLeetcodeContests(event.target.value)} placeholder="Contests attended" className="rounded-xl border border-slate-300 px-4 py-3" />
+            <input aria-label="LeetCode ranking" value={leetcodeRanking} onChange={(event) => setLeetcodeRanking(event.target.value)} placeholder="Global ranking" className="rounded-xl border border-slate-300 px-4 py-3" />
+            <input aria-label="LeetCode total solved" type="number" min="0" value={leetcodeTotalSolved} onChange={(event) => setLeetcodeTotalSolved(event.target.value)} placeholder="Total solved" className="rounded-xl border border-slate-300 px-4 py-3" />
+          </div>
           <select aria-label="Import format" value={leetcodeFormat} onChange={(event) => setLeetcodeFormat(event.target.value)} className="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3"><option value="json">JSON</option><option value="csv">CSV</option></select>
           <textarea aria-label="LeetCode import content" value={leetcodeContent} onChange={(event) => setLeetcodeContent(event.target.value)} rows="4" className="mt-3 w-full rounded-xl border border-slate-300 px-4 py-3 font-mono text-xs" />
-          <button type="button" disabled={!leetcodeHandle.trim() || !leetcodeContent.trim()} className="mt-3 rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white disabled:opacity-40" onClick={() => action(() => importLeetCode({ handle: leetcodeHandle.trim(), format: leetcodeFormat, content: leetcodeContent }), "LeetCode owner-supplied data imported.")}>Import</button>
+          <p className="mt-2 text-xs text-muted">Problem entries may include a <code>tags</code> array (JSON) or pipe-separated <code>tags</code> column (CSV). Those tags become topic evidence.</p>
+          <button type="button" disabled={!leetcodeHandle.trim() || !leetcodeContent.trim()} className="mt-3 rounded-xl bg-ink px-4 py-2 text-sm font-bold text-white disabled:opacity-40" onClick={() => action(() => importLeetCode({ handle: leetcodeHandle.trim(), format: leetcodeFormat, content: leetcodeContent, rating: optionalNumber(leetcodeRating), contests: optionalNumber(leetcodeContests), ranking: leetcodeRanking.trim() || undefined, totalSolved: optionalNumber(leetcodeTotalSolved) }), "LeetCode owner-supplied data imported.")}>Import</button>
+          <CodingSummary profile={leetcodeProfile} />
         </ProviderCard>
       </div>
 

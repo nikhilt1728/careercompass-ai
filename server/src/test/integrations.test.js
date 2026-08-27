@@ -84,6 +84,10 @@ describe("integration API", () => {
       .send({
         handle: "evidence_user",
         format: "json",
+        rating: 1580,
+        contests: 11,
+        ranking: "125000",
+        totalSolved: 320,
         content: JSON.stringify({
           solved: [
             { slug: "two-sum", difficulty: "Easy", tags: ["Array"], submittedAt: "2026-08-20" },
@@ -96,8 +100,12 @@ describe("integration API", () => {
     const response = await agent.get("/api/v1/integrations").expect(200);
     expect(response.body.data.codingProfiles[0]).toMatchObject({
       provider: "leetcode",
-      solvedTotal: 2,
+      rating: 1580,
+      contests: 11,
+      rank: "125000",
+      solvedTotal: 320,
       solvedByDifficulty: { easy: 1, hard: 1 },
+      topicCounts: { Array: 1, Graph: 1 },
       provenance: "manual_json",
     });
     expect(response.body.data.codingProfiles[0].limitations[0]).toContain("manually supplied");

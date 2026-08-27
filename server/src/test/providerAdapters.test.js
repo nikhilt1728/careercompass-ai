@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { codeforcesAdapter } from "../integrations/codeforcesAdapter.js";
+import { leetcodeManualAdapter } from "../integrations/leetcodeManualAdapter.js";
 import { githubAdapter } from "../integrations/githubAdapter.js";
 
 function jsonResponse(body, status = 200) {
@@ -69,6 +70,35 @@ describe("Codeforces provider adapter", () => {
       solvedByDifficulty: { easy: 1, hard: 1 },
       topicCounts: { math: 1, graphs: 1 },
       provenance: "codeforces_api",
+    });
+  });
+});
+
+describe("LeetCode manual adapter", () => {
+  it("normalizes owner-supplied ratings, contests, and problem topics", () => {
+    const snapshot = leetcodeManualAdapter.parse({
+      handle: "student",
+      format: "json",
+      rating: 1725,
+      contests: 14,
+      ranking: "84000",
+      totalSolved: 450,
+      content: JSON.stringify({
+        solved: [
+          { slug: "two-sum", difficulty: "Easy", tags: ["Array", "Hash Table"] },
+          { slug: "island-count", difficulty: "Medium", tags: ["Graph", "Array"] },
+        ],
+      }),
+    });
+
+    expect(snapshot).toMatchObject({
+      provider: "leetcode",
+      rating: 1725,
+      contests: 14,
+      rank: "84000",
+      solvedTotal: 450,
+      topicCounts: { Array: 2, "Hash Table": 1, Graph: 1 },
+      provenance: "manual_json",
     });
   });
 });

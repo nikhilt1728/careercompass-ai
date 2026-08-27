@@ -1,6 +1,6 @@
 # Known limitations
 
-- LeetCode has no stable official public submissions API used here; data is owner-supplied JSON/CSV and explicitly labeled, never presented as live verified provider data.
+- LeetCode has no stable official public submissions API used here; ratings, contest counts, solved totals, and tagged problems are owner-supplied JSON/CSV and explicitly labeled, never presented as live verified provider data. Imported problem tags are normalized into topic evidence.
 - GitHub OAuth must be configured by the deployer. Provider availability and rate limits remain external dependencies.
 - PDF extraction is text-based and does not OCR image-only resumes. Such files are reported as insufficient evidence for owner review.
 - AI is optional. Safe deterministic fallback wording is less nuanced, but all core scores and roadmaps remain functional.

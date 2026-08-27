@@ -66,6 +66,7 @@ function safeCoding(profile) {
     contests: profile.contests,
     solvedTotal: profile.solvedTotal,
     solvedByDifficulty: profile.solvedByDifficulty,
+    topicCounts: Object.fromEntries(profile.topicCounts ?? []),
     recentSolvedAt: profile.recentSolvedAt,
     provenance: profile.provenance,
     limitations: profile.limitations,

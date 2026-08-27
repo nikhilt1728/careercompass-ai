@@ -2,11 +2,18 @@
 
 CareerCompass AI is a complete private-by-default career-readiness application. Students connect GitHub and Codeforces evidence, import LeetCode activity, review resumes and certificates, normalize skills, compare their evidence with job descriptions, receive deterministic and explainable match/readiness scores, follow an evidence-grounded roadmap, and publish only explicitly selected portfolio fields.
 
+## Live application
+
+- Application: <https://careercompass-ai-nikhil.onrender.com>
+- Health: <https://careercompass-ai-nikhil.onrender.com/api/v1/health>
+
+The zero-cost Render instance sleeps when inactive, so its first response can take about one minute.
+
 ## What is implemented
 
 - Rotating HTTP-only cookie authentication, role/ownership enforcement, account export, and full owned-data deletion
 - Private profiles, education, preferences, field-level contact visibility, and completion status
-- GitHub OAuth, Codeforces public API, and owner-supplied LeetCode JSON/CSV with provenance and classified failures
+- GitHub OAuth, Codeforces public API, and owner-supplied LeetCode JSON/CSV with ratings, contest counts, topic evidence, provenance, and classified failures
 - Byte-validated PDF/DOCX resumes and PDF/image certificates in private local, MongoDB GridFS, or S3-compatible storage
 - Versioned skill taxonomy, aliases, source confidence, evidence review/correction, and rejection
 - Immutable `job-match-v1` scores with six weighted categories, evidence links, confidence, and missing-data flags

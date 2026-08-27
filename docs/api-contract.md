@@ -52,7 +52,7 @@ All integration routes require an authenticated owner session.
 | `GET` | `/api/v1/integrations/github/callback` | Validate state, exchange the code, revalidate identity, encrypt token, and sync |
 | `POST/DELETE` | `/api/v1/integrations/github/sync`, `/api/v1/integrations/github` | Sync or remove GitHub connection and snapshots |
 | `PUT/POST` | `/api/v1/integrations/codeforces`, `/api/v1/integrations/codeforces/sync` | Link and sync a public Codeforces handle |
-| `POST` | `/api/v1/integrations/leetcode/manual-import` | Import explicitly owner-supplied JSON or CSV |
+| `POST` | `/api/v1/integrations/leetcode/manual-import` | Import explicitly owner-supplied JSON or CSV plus optional rating, contest, ranking, and solved totals; problem tags become topic evidence |
 | `PATCH` | `/api/v1/integrations/github/repositories/:repositoryId/visibility` | Owner-only future portfolio selection |
 | `GET` | `/api/v1/integrations/jobs/:jobId` | Owner-only sync job status |
 

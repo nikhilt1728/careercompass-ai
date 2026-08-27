@@ -5,6 +5,12 @@ function difficultyBucket(value) {
   return ["easy", "medium", "hard"].includes(normalized) ? normalized : "unrated";
 }
 
+function nonNegativeNumber(value, fallback = null) {
+  if (value === undefined || value === null || value === "") return fallback;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : fallback;
+}
+
 function snapshotFromProblems(handle, problems, provenance, totals = {}) {
   const unique = new Map();
   for (const problem of problems) {
@@ -27,11 +33,11 @@ function snapshotFromProblems(handle, problems, provenance, totals = {}) {
   return {
     provider: "leetcode",
     handle,
-    rating: Number.isFinite(Number(totals.rating)) ? Number(totals.rating) : null,
+    rating: nonNegativeNumber(totals.rating),
     maxRating: null,
     rank: totals.ranking ? String(totals.ranking) : "",
-    contests: Number(totals.contests ?? 0),
-    solvedTotal: Number(totals.totalSolved ?? unique.size),
+    contests: Math.floor(nonNegativeNumber(totals.contests, 0)),
+    solvedTotal: Math.max(unique.size, Math.floor(nonNegativeNumber(totals.totalSolved, unique.size))),
     solvedByDifficulty,
     topicCounts,
     recentSolvedAt,
@@ -44,13 +50,18 @@ function snapshotFromProblems(handle, problems, provenance, totals = {}) {
 }
 
 export const leetcodeManualAdapter = {
-  parse({ handle, format, content }) {
+  parse({ handle, format, content, rating, contests, ranking, totalSolved }) {
+    const suppliedTotals = { rating, contests, ranking, totalSolved };
     if (format === "json") {
       try {
         const parsed = JSON.parse(content);
         const problems = Array.isArray(parsed) ? parsed : parsed.solved ?? parsed.problems ?? [];
         if (!Array.isArray(problems)) throw new Error("Problems must be an array");
-        return snapshotFromProblems(handle, problems, "manual_json", parsed);
+        const embeddedTotals = Array.isArray(parsed) ? {} : parsed;
+        return snapshotFromProblems(handle, problems, "manual_json", {
+          ...embeddedTotals,
+          ...Object.fromEntries(Object.entries(suppliedTotals).filter(([, value]) => value !== undefined && value !== "")),
+        });
       } catch {
         throw new ProviderError("MANUAL_IMPORT_INVALID", "The LeetCode JSON import is invalid.", { statusCode: 400 });
       }
@@ -65,6 +76,6 @@ export const leetcodeManualAdapter = {
       const values = row.split(",").map((value) => value.trim());
       return Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ""]));
     });
-    return snapshotFromProblems(handle, problems, "manual_csv");
+    return snapshotFromProblems(handle, problems, "manual_csv", suppliedTotals);
   },
 };
