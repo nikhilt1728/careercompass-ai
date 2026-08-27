@@ -13,5 +13,7 @@ playwright-report/
 test-results/
 
 data/
+!server/src/data/
+!server/src/data/**
 uploads/
 .data/
