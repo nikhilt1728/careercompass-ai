@@ -14,7 +14,6 @@ services:
     dockerfilePath: ./render/Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
-    maxShutdownDelaySeconds: 30
     autoDeployTrigger: commit
     envVars:
       - key: NODE_ENV
