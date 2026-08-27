@@ -94,7 +94,7 @@ Provider-specific HTTP and normalization live in isolated adapters. Controllers 
 
 ## Private document boundary
 
-Multipart files are size-limited in memory, checked by bytes rather than filename, parsed by an isolated PDF/DOCX service, and stored under randomized owner-scoped keys outside the public client directory. Local filesystem storage is available for development; the same service uses a private S3-compatible bucket in deployment. API ownership is rechecked for every read, review, confirmation, download, and deletion. Parsed text is evidence awaiting owner review, not a verified claim.
+Multipart files are size-limited in memory, checked by bytes rather than filename, parsed by an isolated PDF/DOCX service, and stored under randomized owner-scoped keys outside the public client directory. The private-storage service supports a local filesystem for development, MongoDB GridFS for the zero-cost demo, and S3-compatible storage for scaled deployment. API ownership is rechecked for every read, review, confirmation, download, and deletion. Parsed text is evidence awaiting owner review, not a verified claim.
 
 ## Skill normalization pipeline
 

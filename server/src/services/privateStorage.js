@@ -1,4 +1,5 @@
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { once } from "node:events";
 import path from "node:path";
 import {
   DeleteObjectCommand,
@@ -6,6 +7,7 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import mongoose from "mongoose";
 import { env } from "../config/env.js";
 
 const localRoot = path.resolve(process.cwd(), env.LOCAL_STORAGE_PATH);
@@ -33,10 +35,40 @@ async function bodyToBuffer(body) {
   return Buffer.from(await body.transformToByteArray());
 }
 
+function gridFsBucket() {
+  if (!mongoose.connection.db) throw new Error("MongoDB storage requires an active database connection.");
+  return new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: env.GRIDFS_BUCKET_NAME });
+}
+
+async function putGridFs(key, buffer, contentType) {
+  const upload = gridFsBucket().openUploadStream(key, { metadata: { contentType } });
+  const completed = once(upload, "finish");
+  upload.end(buffer);
+  await completed;
+}
+
+async function getGridFs(key) {
+  const chunks = [];
+  const download = gridFsBucket().openDownloadStreamByName(key, { revision: -1 });
+  download.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+  await once(download, "end");
+  return Buffer.concat(chunks);
+}
+
+async function deleteGridFs(key) {
+  const bucket = gridFsBucket();
+  const files = await bucket.find({ filename: key }).toArray();
+  await Promise.all(files.map((file) => bucket.delete(file._id)));
+}
+
 export const privateStorage = {
   async put(key, buffer, contentType) {
     if (env.STORAGE_DRIVER === "s3") {
       await s3Client().send(new PutObjectCommand({ Bucket: env.S3_BUCKET, Key: key, Body: buffer, ContentType: contentType }));
+      return;
+    }
+    if (env.STORAGE_DRIVER === "mongodb") {
+      await putGridFs(key, buffer, contentType);
       return;
     }
     const target = localPath(key);
@@ -49,12 +81,17 @@ export const privateStorage = {
       const result = await s3Client().send(new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
       return bodyToBuffer(result.Body);
     }
+    if (env.STORAGE_DRIVER === "mongodb") return getGridFs(key);
     return readFile(localPath(key));
   },
 
   async delete(key) {
     if (env.STORAGE_DRIVER === "s3") {
       await s3Client().send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET, Key: key }));
+      return;
+    }
+    if (env.STORAGE_DRIVER === "mongodb") {
+      await deleteGridFs(key);
       return;
     }
     try {

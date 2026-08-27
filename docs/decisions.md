@@ -21,7 +21,7 @@
 
 | Area | Decision needed |
 | --- | --- |
-| Storage | S3-compatible private object store and retention/backups |
+| Storage | GridFS for the zero-cost demo; S3-compatible private object storage and retention/backups before scaling |
 | Sessions | Production client/API topology, cookie domain, and same-site policy |
 | LeetCode | Actual provider source and the supported manual JSON/CSV schema |
 | Scoring | Governance for future versioned weight/taxonomy changes |

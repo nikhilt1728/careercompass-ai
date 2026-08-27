@@ -39,7 +39,14 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await Promise.all([User.deleteMany({}), RefreshSession.deleteMany({}), Resume.deleteMany({}), Certificate.deleteMany({})]);
+  await Promise.all([
+    User.deleteMany({}),
+    RefreshSession.deleteMany({}),
+    Resume.deleteMany({}),
+    Certificate.deleteMany({}),
+    mongoose.connection.db.collection("testPrivateUploads.files").deleteMany({}),
+    mongoose.connection.db.collection("testPrivateUploads.chunks").deleteMany({}),
+  ]);
   await rm(testStoragePath, { recursive: true, force: true });
 });
 
@@ -92,6 +99,23 @@ describe("private document API", () => {
       .expect(415);
     expect(response.body.error).toBe("UNSUPPORTED_DOCUMENT");
     expect(await Resume.countDocuments()).toBe(0);
+  });
+
+  it("deletes MongoDB GridFS bytes with the owned document", async () => {
+    const agent = await registeredAgent();
+    const file = await docxBuffer("A private resume whose GridFS bytes must be deleted with its record.");
+    const upload = await agent
+      .post("/api/v1/documents/resumes")
+      .attach("file", file, {
+        filename: "delete-me.docx",
+        contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      })
+      .expect(201);
+
+    expect(await mongoose.connection.db.collection("testPrivateUploads.files").countDocuments()).toBe(1);
+    await agent.delete(`/api/v1/documents/resumes/${upload.body.data.resume._id}`).expect(200);
+    expect(await mongoose.connection.db.collection("testPrivateUploads.files").countDocuments()).toBe(0);
+    expect(await mongoose.connection.db.collection("testPrivateUploads.chunks").countDocuments()).toBe(0);
   });
 
   it("keeps downloads owner-only", async () => {

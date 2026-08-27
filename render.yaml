@@ -50,21 +50,11 @@ services:
       - key: INTEGRATION_ENCRYPTION_KEY
         generateValue: true
       - key: STORAGE_DRIVER
-        value: s3
+        value: mongodb
+      - key: GRIDFS_BUCKET_NAME
+        value: privateUploads
       - key: MAX_UPLOAD_BYTES
         value: "5000000"
-      - key: S3_BUCKET
-        sync: false
-      - key: S3_REGION
-        value: auto
-      - key: S3_ENDPOINT
-        sync: false
-      - key: S3_ACCESS_KEY_ID
-        sync: false
-      - key: S3_SECRET_ACCESS_KEY
-        sync: false
-      - key: S3_FORCE_PATH_STYLE
-        value: "false"
       - key: GEMINI_API_KEY
         sync: false
       - key: GEMINI_MODEL

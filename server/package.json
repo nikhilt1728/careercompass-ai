@@ -7,7 +7,7 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "build": "node --check src/server.js && node --check src/renderDemo.js",
-    "test": "cross-env NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/careercompass_test JWT_ACCESS_SECRET=test-access-secret-with-at-least-32-characters JWT_REFRESH_SECRET=test-refresh-secret-with-at-least-32-characters BCRYPT_ROUNDS=10 GITHUB_CLIENT_ID= GITHUB_CLIENT_SECRET= GEMINI_API_KEY= GEMINI_MODEL=gemini-3.7-flash LOCAL_STORAGE_PATH=/tmp/careercompass-test-private-uploads vitest run --no-file-parallelism"
+    "test": "cross-env NODE_ENV=test MONGODB_URI=mongodb://127.0.0.1:27017/careercompass_test JWT_ACCESS_SECRET=test-access-secret-with-at-least-32-characters JWT_REFRESH_SECRET=test-refresh-secret-with-at-least-32-characters BCRYPT_ROUNDS=10 GITHUB_CLIENT_ID= GITHUB_CLIENT_SECRET= GEMINI_API_KEY= GEMINI_MODEL=gemini-3.7-flash STORAGE_DRIVER=mongodb GRIDFS_BUCKET_NAME=testPrivateUploads LOCAL_STORAGE_PATH=/tmp/careercompass-test-private-uploads vitest run --no-file-parallelism"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1118.0",

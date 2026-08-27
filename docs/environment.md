@@ -26,7 +26,7 @@ GitHub requires `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and the exact regist
 
 ## Private object storage
 
-Local development uses `STORAGE_DRIVER=local` and `LOCAL_STORAGE_PATH`. Production should use `STORAGE_DRIVER=s3` plus `S3_BUCKET`, `S3_REGION`, and credentials supplied through the platform (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`). Set `S3_ENDPOINT` and `S3_FORCE_PATH_STYLE` only for a compatible non-AWS provider. `MAX_UPLOAD_BYTES` defaults to 5 MB.
+Local development uses `STORAGE_DRIVER=local` and `LOCAL_STORAGE_PATH`. The zero-cost Render demo uses `STORAGE_DRIVER=mongodb` and stores private bytes in the `GRIDFS_BUCKET_NAME` bucket inside the configured MongoDB database. A scaled production deployment should use `STORAGE_DRIVER=s3` plus `S3_BUCKET`, `S3_REGION`, and credentials supplied through the platform (`S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`). Set `S3_ENDPOINT` and `S3_FORCE_PATH_STYLE` only for a compatible non-AWS provider. `MAX_UPLOAD_BYTES` defaults to 5 MB; GridFS uploads count toward the Atlas database storage quota.
 
 ## Background worker
 
